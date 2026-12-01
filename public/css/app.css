@@ -222,3 +222,20 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px
 .bd-form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
 @media(max-width:520px){.bd-panel,.bd-s .bd-panel,.bd-l .bd-panel{position:fixed;left:12px;right:12px;top:auto;bottom:84px;width:auto;max-width:none;height:min(70vh,520px)}}
 @media print{#buddy{display:none}}
+
+/* Monochrome dark system: black surfaces, white content, neutral-gray hierarchy. */
+:root{color-scheme:dark}
+:root,[data-theme=dark]{--ink:#f5f5f5;--muted:#a8a8a8;--line:#303030;--purple:#e6e6e6;--pale:#191919;--green:#e2e2e2;--amber:#e2e2e2;--red:#f0f0f0;--bg:#000;--card:#080808;--shadow:0 12px 40px #000;--btn:#f1f1f1;--btn-h:#d0d0d0;--track:#252525;--border2:#484848;--navtext:#d0d0d0;--line2:#1d1d1d;--body2:#dedede;--cardline:#292929;--coachbg:#101010;--coachline:#363636;--warnbg:#181818;--warnfg:#e2e2e2;--okbg:#151515;--okfg:#e2e2e2;--badbg:#1b1b1b;--msdone:#111;--msdoneline:#333;--ghostline:#484848;--dangerline:#555;color-scheme:dark}
+html,body{background:#000;color:#f5f5f5}
+.hero{background:#0c0c0c;border:1px solid #303030;color:#f5f5f5}
+.hero .eyebrow,.hero p{color:#c8c8c8}
+.brand-icon,.avatar,.role-icon,.logo,.pill,.stat-ic{filter:grayscale(1)}
+.logo.brand{background:#080808}
+.hm.l1,.hm.l2,.hm.l3,.hm.l4{fill:#555}
+[data-theme=dark] .hm.l1{fill:#303030}[data-theme=dark] .hm.l2{fill:#484848}[data-theme=dark] .hm.l3{fill:#606060}[data-theme=dark] .hm.l4{fill:#808080}
+.btn{background:#eee;color:#080808}.btn:hover{background:#cfcfcf;color:#000}.btn.ghost,.btn.danger{background:#111;color:#eee;border-color:#555}.btn.light{background:#eee;color:#080808}.btn.light:hover{background:#ccc;color:#000}.btn.outline{background:transparent;border-color:#aaa;color:#fff}.btn.outline:hover{background:#222}
+.badge.ai,.badge.demo,.notice,.notice.ok,.notice.bad{background:#191919;color:#eee;border:1px solid #3b3b3b}
+:focus-visible,.chip input:focus-visible+span,.levels input:focus-visible+span{outline-color:#eee}
+input[type=range],.tasks input,.q input,.opt input,.check input{accent-color:#ddd}
+.theme-btn{display:none}
+.levels input:checked+span{background:#eee;color:#080808;border-color:#eee}
