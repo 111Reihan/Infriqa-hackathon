@@ -15,5 +15,8 @@
   "optionalDependencies": {
     "@anthropic-ai/sdk": "^1.13.0",
     "nodemailer": "^10.6.1"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1"
   }
 }

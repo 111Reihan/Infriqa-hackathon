@@ -7,7 +7,7 @@
     if (!Orbit.state.onboarded) {
       v.innerHTML = `<section class="card hero"><div class="eyebrow">Welcome to Orbit</div><h2>Find a career that fits, then get a plan to reach it.</h2>
         <p>Explore careers, rate your skills, take exams matched to your goal, and follow a step-by-step roadmap with projects and milestones.</p>
-        <div class="row"><a class="btn light" href="onboarding.html">Get started →</a><a class="btn light outline" href="careers.html">Just look around</a><a class="btn light outline" href="login.html">Sign in</a></div></section>
+        <div class="row"><a class="btn light" href="onboarding.html">Get started →</a><a class="btn light outline" href="demo.html">Try the interactive demo</a><a class="btn light outline" href="careers.html">Just look around</a><a class="btn light outline" href="login.html">Sign in</a></div></section>
         <div class="grid g4 u-mt20">
         ${[['compass', 'Explore', 'See careers ranked by fit with your interests and style.', 'careers.html'], ['clipboard-list', 'Assess', 'Rate your skills honestly, or check them with a quick quiz.', 'assessment.html'], ['square-pen', 'Test', 'Take exams built from your goal, gaps and roadmap.', 'exam.html'], ['chart-line', 'Track', 'Streaks, an activity heatmap and charts of your progress.', 'progress.html']]
           .map(([ic, t, d, h]) => `<a class="card feat" href="${h}"><span class="feat-ic">${I.glyph(ic, 22)}</span><h3>${t}</h3><p class="muted">${d}</p></a>`).join('')}</div>

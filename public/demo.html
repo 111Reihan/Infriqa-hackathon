@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090d">
+<meta name="description" content="Try Orbit's interactive career-coach demo.">
+<title>Interactive demo · Orbit</title>
+<link rel="stylesheet" href="css/demo.css">
+<script src="js/demo.js" defer></script>
+</head>
+<body>
+<main class="demo-shell">
+  <a class="demo-brand" href="index.html"><span class="brand-mark">O</span> Orbit <span class="demo-label">INTERACTIVE DEMO</span></a>
+  <section class="demo-stage" aria-label="Career coach conversation demo">
+    <div class="aurora" aria-hidden="true"></div>
+    <header class="intro">
+      <p class="eyebrow">Career planning, made personal</p>
+      <h1 data-reveal>Turn your curiosity into a career plan.</h1>
+      <p class="intro-copy">See how Orbit connects your interests, skill gaps, and next steps. This sample runs locally in your browser.</p>
+    </header>
+    <section class="chat-card" aria-label="Orbit coach demo">
+      <div class="chat-top"><div class="coach-avatar" aria-hidden="true">✦</div><div><strong>Orbit Career Coach</strong><span class="online"><i></i> Demo mode · no sign-in needed</span></div><button class="reset" id="reset" type="button">Reset demo</button></div>
+      <div id="conversation" class="conversation" aria-live="polite" aria-relevant="additions">
+        <div class="message assistant"><span class="agent-icon" aria-hidden="true">✦</span><p>Hi! Tell me what you enjoy, and I’ll show you how Orbit turns that into a practical next step.</p></div>
+      </div>
+      <div class="suggestions" aria-label="Try a sample question">
+        <button type="button" data-prompt="I like design and coding. What careers could fit me?">Design + coding</button>
+        <button type="button" data-prompt="I’m interested in AI but new to programming. Where should I start?">Start learning AI</button>
+        <button type="button" data-prompt="How can I build a portfolio while studying?">Build a portfolio</button>
+      </div>
+      <form id="chatForm" class="composer"><label class="sr-only" for="question">Ask a career question</label><input id="question" maxlength="240" placeholder="Ask a career question…" autocomplete="off"><button class="send" type="submit" aria-label="Send question"><span aria-hidden="true">↑</span></button></form>
+      <p class="demo-note">Sample responses are illustrative. Start Orbit to get recommendations based on your own profile.</p>
+    </section>
+    <a class="start-link" href="onboarding.html">Build my own career roadmap <span aria-hidden="true">→</span></a>
+  </section>
+  <footer>Designed for curious learners. <a href="index.html">Explore Orbit</a></footer>
+</main>
+</body>
+</html>

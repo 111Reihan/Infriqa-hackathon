@@ -9,6 +9,7 @@ Orbit helps students explore careers, identify skill gaps, build a learning road
 - Optional Claude-powered career coaching; rule-based functionality remains available without an API key.
 - Guest demo mode and optional encrypted accounts with synchronized progress.
 - Responsive, accessible pages and a printable project portfolio.
+- A no-sign-in interactive coach demo at `/demo.html`, with animated replies, sample prompts, and a direct route into onboarding.
 
 ## Run locally
 

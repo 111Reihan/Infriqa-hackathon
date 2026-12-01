@@ -14,12 +14,17 @@ def watch(pg):
     pg.on('response', lambda r: errors.append(f'HTTP {r.status} {r.request.method} {r.url}') if r.status == 403 else None)
     # A request cut short because the test moved to another page (net::ERR_ABORTED) is not an app error.
     pg.on('requestfailed', lambda r: None if 'ERR_ABORTED' in str(r.failure) else errors.append('reqfail ' + r.url + ' ' + str(r.failure)))
-PAGES = ['index', 'onboarding', 'careers', 'assessment', 'exam', 'gaps', 'roadmap', 'progress', 'settings', 'login', 'portfolio', 'privacy']
+PAGES = ['index', 'onboarding', 'careers', 'assessment', 'exam', 'gaps', 'roadmap', 'progress', 'settings', 'login', 'portfolio', 'privacy', 'demo']
 with sync_playwright() as p:
     b = getattr(p, os.environ.get('BROWSER', 'chromium')).launch(); ctx = b.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); watch(pg)
     for n in PAGES:
-        pg.goto(f'{BASE}/{n}.html'); pg.wait_for_selector('#view h1, #view h2, .page-head h1, .split h1', timeout=5000)
+        pg.goto(f'{BASE}/{n}.html'); pg.wait_for_selector('h1' if n == 'demo' else '#view h1, #view h2, .page-head h1, .split h1', timeout=5000)
         ok(pg.url.endswith(f'/{n}.html'), f'guest can open {n}.html without a redirect')
+    pg.goto(BASE + '/demo.html'); pg.wait_for_selector('#chatForm')
+    pg.click('[data-prompt="I like design and coding. What careers could fit me?"]')
+    pg.wait_for_selector('.message.assistant:not(.thinking):nth-child(3)')
+    ok('front-end development' in pg.inner_text('#conversation'), 'interactive demo returns a tailored sample answer')
+    pg.click('#reset'); ok(pg.locator('.message').count() == 1, 'demo reset restores the welcome state')
     pg.goto(BASE + '/'); pg.wait_for_selector('#view .hero')
     ok('Get started' in pg.inner_text('#view'), 'home shows welcome')
     pg.goto(BASE + '/roadmap.html'); pg.wait_for_selector('#view')
@@ -121,14 +126,14 @@ with sync_playwright() as p:
     ok(pg2.locator('#logoutBtn').count() == 0, 'sign out works')
     # mobile + dark
     pg3 = b.new_page(viewport={'width': 390, 'height': 844}); watch(pg3)
-    for n in ['index', 'careers', 'exam', 'progress', 'login']:
-        pg3.goto(f'{BASE}/{n}.html'); pg3.wait_for_selector('#view h1, #view h2, .page-head h1, .split h1')
+    for n in ['index', 'careers', 'exam', 'progress', 'login', 'demo']:
+        pg3.goto(f'{BASE}/{n}.html'); pg3.wait_for_selector('h1' if n == 'demo' else '#view h1, #view h2, .page-head h1, .split h1')
         ok(pg3.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), f'{n} has no horizontal scroll at 390px')
     if os.environ.get('AXE_PATH'):
         axe = open(os.environ['AXE_PATH']).read(); pg4 = b.new_page(viewport={'width': 1280, 'height': 900}); watch(pg4)
         for theme in ['light', 'dark']:
             for n in PAGES:
-                pg4.goto(f'{BASE}/{n}.html'); pg4.wait_for_selector('#view h1, #view h2, .page-head h1, .split h1')
+                pg4.goto(f'{BASE}/{n}.html'); pg4.wait_for_selector('h1' if n == 'demo' else '#view h1, #view h2, .page-head h1, .split h1')
                 pg4.evaluate("t => { document.documentElement.dataset.theme = t }", theme); time.sleep(1.2)  # let entrance animations finish
                 pg4.evaluate("() => { const p = document.getElementById('bdPanel'); if (p) { p.hidden = false; } }"); pg4.evaluate(axe); res = pg4.evaluate("axe.run({runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa']}).then(r => r.violations.map(v => v.id + ' x' + v.nodes.length + ' ' + v.nodes[0].target.join(' ')))")
                 ok(not res, f'axe ({theme}) {n}.html: ' + (str(res) if res else 'no WCAG A/AA violations'))

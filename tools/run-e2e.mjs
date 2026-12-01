@@ -13,6 +13,10 @@ const out = fs.openSync(log, 'a');
 const srv = spawn('node', ['--no-warnings', 'server.js'], { cwd: root, stdio: ['ignore', out, out], env: { ...process.env, NODE_ENV: 'test', PORT: String(port), ORBIT_DB_FILE: path.join(tmp, 'e2e.db'), ORBIT_DATA_KEY: 'b'.repeat(64), ORBIT_AUTH_LIMIT: '10000', ANTHROPIC_API_KEY: '' } });
 for (let i = 0; i < 50 && !fs.readFileSync(log, 'utf8').includes('running'); i++) await new Promise((r) => setTimeout(r, 100));
 const axe = path.join(root, 'node_modules', 'axe-core', 'axe.min.js');
-const r = spawnSync('python3', [path.join(root, 'tools', 'e2e.py'), `http://localhost:${port}`], { stdio: 'inherit', env: { ...process.env, ORBIT_LOG: log, ...(fs.existsSync(axe) ? { AXE_PATH: axe } : {}) } });
-srv.kill(); fs.rmSync(tmp, { recursive: true, force: true });
+const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+const r = spawnSync(python, [path.join(root, 'tools', 'e2e.py'), `http://localhost:${port}`], { stdio: 'inherit', env: { ...process.env, ORBIT_LOG: log, ...(fs.existsSync(axe) ? { AXE_PATH: axe } : {}) } });
+if (srv.exitCode === null) {
+  await new Promise((resolve) => { srv.once('exit', resolve); srv.kill(); });
+}
+fs.rmSync(tmp, { recursive: true, force: true });
 process.exit(r.status ?? 1);
