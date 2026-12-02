@@ -232,7 +232,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px
 .btn.rip::after,.intro-btn.rip::after{content:"";position:absolute;left:var(--rx);top:var(--ry);width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:currentColor;opacity:.28;pointer-events:none;animation:ripple .55s ease-out forwards}
 @keyframes ripple{to{transform:scale(22);opacity:0}}
 .theme-btn,.chip span,.levels span,.opt,.feat{transition:background .2s,border-color .2s,color .2s,transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
-.theme-btn:active,.chip:active span,.levels label:active span{transform:scale(.95)}
+.theme-btn:active{transform:scale(.95)}
+.chip:active span,.levels label:active span{background:var(--pale)}/* no transform here: it would stack the span above the invisible input and swallow clicks */
 .chip:hover span,.levels label:hover span{border-color:var(--purple)}
 a.card.feat:hover{transform:translateY(-4px);box-shadow:0 14px 34px #5b4bd624;border-color:var(--ghostline)}
 a.card.feat:active{transform:translateY(-1px) scale(.99)}

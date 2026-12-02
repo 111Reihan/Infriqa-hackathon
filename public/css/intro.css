@@ -31,3 +31,10 @@
 .intro-in.d1{animation-delay:.15s}.intro-in.d2{animation-delay:.35s}.intro-in.d3{animation-delay:.6s}.intro-in.d4{animation-delay:.85s}
 @keyframes introIn{to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.intro-in{animation:none;opacity:1;transform:none}.intro-ring,.intro-hint i{animation:none}}
+/* App eases in after the dive: nav slides from the left, content rises in a short stagger. */
+.intro-reveal #nav{animation:revealL .8s cubic-bezier(.2,.8,.2,1) both}
+.intro-reveal #topbar,.intro-reveal #view>*{animation:revealUp .8s cubic-bezier(.2,.8,.2,1) both}
+.intro-reveal #view>*:nth-child(2){animation-delay:.08s}.intro-reveal #view>*:nth-child(3){animation-delay:.16s}.intro-reveal #view>*:nth-child(n+4){animation-delay:.24s}
+@keyframes revealUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes revealL{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.intro-reveal #nav,.intro-reveal #topbar,.intro-reveal #view>*{animation:none}}

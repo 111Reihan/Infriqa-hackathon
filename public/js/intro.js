@@ -10,7 +10,7 @@
 
   const el = document.createElement('div');
   el.className = 'intro';
-  el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Welcome to Orbit');
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Welcome to Orbit');
   el.innerHTML = `<canvas class="intro-back" aria-hidden="true"></canvas>
     <div class="intro-top"><div class="intro-brand"><i aria-hidden="true"></i>orbit</div><button class="intro-skip" type="button">Skip intro</button></div>
     <div class="intro-center">
@@ -51,7 +51,7 @@
     return c;
   }
   function build() {
-    D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    D = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight;
     for (const c of [back, front]) { c.width = W * D; c.height = H * D; }
     bx.setTransform(D, 0, 0, D, 0, 0); fx.setTransform(D, 0, 0, D, 0, 0);
     const s = Math.max(W, 700);
@@ -95,7 +95,7 @@
   }
   function frame(now) {
     if (done) return;
-    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    const dt = Math.min((now - last) / 1000, 0.25); // wall-clock based so a slow device still finishes the dive on time last = now;
     if (auto) target = clamp(target + dt / auto);
     p += (target - p) * Math.min(1, dt * 5);
     if (Math.abs(target - p) < 0.0005) p = target;
@@ -105,7 +105,7 @@
     const t = now / 1000;
     paintSky(t); fx.clearRect(0, 0, W, H); paintClouds(t);
     // everything dissolves into the app's own background colour
-    const m = smooth(0.72, 0.99, p);
+    const m = smooth(0.6, 0.97, p);
     if (m > 0) { fx.fillStyle = `rgba(${mist[0]},${mist[1]},${mist[2]},${m})`; fx.fillRect(0, 0, W, H); }
     if (p >= 0.998) return finish();
     requestAnimationFrame(frame);
@@ -116,18 +116,19 @@
     try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* private mode: replays next visit */ }
     document.body.classList.remove('intro-lock'); if (layout) layout.inert = false;
     el.remove(); removeEventListener('resize', build); removeEventListener('keydown', onKey);
+    if (!reduce) { document.body.classList.add('intro-reveal'); setTimeout(() => document.body.classList.remove('intro-reveal'), 1400); } // app eases in over the matching background
     const main = document.getElementById('main'); if (main) main.focus({ preventScroll: true });
   }
-  const enter = () => { if (reduce) return finish(); auto = 2.6; };
-  btn.addEventListener('click', enter);
-  $('.intro-skip').addEventListener('click', finish);
+  const enter = (secs) => { if (reduce) return finish(); auto = secs; }; // keep the dive animated for every exit so there is never a hard cut
+  btn.addEventListener('click', () => enter(2.6));
+  $('.intro-skip').addEventListener('click', () => enter(0.9));
   el.addEventListener('wheel', (e) => { e.preventDefault(); auto = 0; target = clamp(target + e.deltaY * 0.0011); if (reduce && target > 0.3) finish(); }, { passive: false });
   let ty = null;
   el.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
   el.addEventListener('touchmove', (e) => { if (ty === null) return; const y = e.touches[0].clientY; auto = 0; target = clamp(target + (ty - y) * 0.0035); ty = y; if (reduce && target > 0.3) finish(); }, { passive: true });
   function onKey(e) {
-    if (e.key === 'Escape') return finish();
-    if (['ArrowDown', 'PageDown', ' '].includes(e.key) && document.activeElement !== btn) { e.preventDefault(); auto = 0; target = clamp(target + 0.18); }
+    if (e.key === 'Escape') return enter(0.9);
+    if (['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && document.activeElement !== btn)) { e.preventDefault(); auto = 0; target = clamp(target + 0.18); }
     if (e.key === 'ArrowUp') { auto = 0; target = clamp(target - 0.18); }
   }
   addEventListener('keydown', onKey);
