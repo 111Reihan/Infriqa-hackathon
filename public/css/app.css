@@ -224,12 +224,12 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px
 @media print{#buddy{display:none}}
 
 /* ---- button feel: lift on hover, press on click, soft ripple from the pointer ---- */
-.btn,.intro-btn{--rx:50%;--ry:50%}
+.btn{--rx:50%;--ry:50%}
 .btn{position:relative;overflow:hidden;transition:background .2s,transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s,filter .2s}
 .btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--btn) 32%,transparent)}
 .btn:not(:disabled):active{transform:translateY(0) scale(.97);box-shadow:none;transition-duration:.07s}
 .btn.light:not(:disabled):hover{box-shadow:0 8px 22px #1f23352e}.btn.outline:not(:disabled):hover{box-shadow:none}
-.btn.rip::after,.intro-btn.rip::after{content:"";position:absolute;left:var(--rx);top:var(--ry);width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:currentColor;opacity:.28;pointer-events:none;animation:ripple .55s ease-out forwards}
+.btn.rip::after{content:"";position:absolute;left:var(--rx);top:var(--ry);width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:currentColor;opacity:.28;pointer-events:none;animation:ripple .55s ease-out forwards}
 @keyframes ripple{to{transform:scale(22);opacity:0}}
 .theme-btn,.chip span,.levels span,.opt,.feat{transition:background .2s,border-color .2s,color .2s,transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
 .theme-btn:active{transform:scale(.95)}
@@ -237,4 +237,4 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px
 .chip:hover span,.levels label:hover span{border-color:var(--purple)}
 a.card.feat:hover{transform:translateY(-4px);box-shadow:0 14px 34px #5b4bd624;border-color:var(--ghostline)}
 a.card.feat:active{transform:translateY(-1px) scale(.99)}
-@media(prefers-reduced-motion:reduce){.btn.rip::after,.intro-btn.rip::after{animation:none;opacity:0}}
+@media(prefers-reduced-motion:reduce){.btn.rip::after{animation:none;opacity:0}}
