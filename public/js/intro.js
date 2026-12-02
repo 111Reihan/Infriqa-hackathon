@@ -107,7 +107,7 @@
     const t = now / 1000;
     paintSky(t); fx.clearRect(0, 0, W, H); paintClouds(t);
     // everything dissolves into the app's own background colour
-    const m = smooth(0.6, 0.97, p);
+    const m = smooth(0.3, 0.96, p);
     if (m > 0) { fx.fillStyle = `rgba(${mist[0]},${mist[1]},${mist[2]},${m})`; fx.fillRect(0, 0, W, H); }
     if (p >= 0.998) return finish();
     requestAnimationFrame(frame);
