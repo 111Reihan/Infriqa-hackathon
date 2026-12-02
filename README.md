@@ -9,6 +9,7 @@ Orbit helps students explore careers, identify skill gaps, build a learning road
 - Optional Claude-powered career coaching; rule-based functionality remains available without an API key.
 - Guest demo mode and optional encrypted accounts with synchronized progress.
 - Responsive, accessible pages and a printable project portfolio.
+- An animated opening (starfield, cloud sea, ORBIT wordmark; scroll or click to fly through the O into the app) shown once per session, skipped for reduced motion and automated browsers, plus hover/press/ripple feedback on all buttons.
 - A no-sign-in interactive coach demo at `/demo.html`, with animated replies, sample prompts, and a direct route into onboarding.
 
 ## Run locally
@@ -27,6 +28,7 @@ Open `http://localhost:3000`. The demo works without secrets. To enable AI coach
 ```sh
 npm test
 npm run test:e2e
+python3 tools/intro-check.py http://localhost:3000   # opening sequence (server must be running)
 ```
 
 GitHub Actions runs unit/security checks and browser tests on pushes and pull requests.
