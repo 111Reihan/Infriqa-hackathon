@@ -25,6 +25,8 @@
   document.body.classList.add('intro-lock');
   if (layout) layout.inert = true;
 
+  const bail = () => { document.body.classList.remove('intro-lock'); if (layout) layout.inert = false; el.remove(); };
+  try {
   const $ = (s) => el.querySelector(s);
   const back = $('.intro-back'), front = $('.intro-front'), bx = back.getContext('2d'), fx = front.getContext('2d');
   const word = $('.intro-word'), ring = $('.intro-ring'), btn = $('.intro-btn');
@@ -93,7 +95,8 @@
       g.restore();
     }
   }
-  function frame(now) {
+  function frame(now) { try { step(now); } catch (e) { finish(); } } // never leave the user stuck behind a broken animation
+  function step(now) {
     if (done) return;
     const dt = Math.min((now - last) / 1000, 0.25); // wall-clock based so a slow device still finishes the dive on time last = now;
     if (auto) target = clamp(target + dt / auto);
@@ -137,4 +140,5 @@
   btn.addEventListener('pointerdown', (e) => { const r = btn.getBoundingClientRect(); btn.style.setProperty('--rx', `${e.clientX - r.left}px`); btn.style.setProperty('--ry', `${e.clientY - r.top}px`); btn.classList.remove('rip'); void btn.offsetWidth; btn.classList.add('rip'); });
   btn.focus({ preventScroll: true });
   if (reduce) { paintSky(0); paintClouds(0); } else requestAnimationFrame(frame);
+} catch (e) { bail(); }
 })();

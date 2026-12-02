@@ -42,5 +42,8 @@ with sync_playwright() as p:
     ctx, pg, errs = new_page(b, viewport={'width': 1280, 'height': 800}); pg.add_init_script("localStorage.setItem('orbit.theme','dark')")
     pg.goto(BASE + '/'); pg.wait_for_selector('.intro'); pg.click('.intro-btn'); ok(gone(pg), 'dark theme: intro completes'); ok(not errs, 'dark theme: no console errors'); ctx.close()
     ctx = b.new_context(); pg = ctx.new_page(); pg.goto(BASE + '/'); pg.wait_for_selector('#view .hero'); ok(pg.query_selector('.intro') is None, 'automated browsers skip the intro'); ctx.close()
+    ctx, pg, errs = new_page(b); pg.add_init_script('HTMLCanvasElement.prototype.getContext=()=>null')  # fault injection: broken canvas must not trap the app
+    pg.goto(BASE + '/'); pg.wait_for_selector('#view .hero')
+    ok(pg.evaluate("!document.querySelector('.intro') && !document.querySelector('.layout').inert && !document.body.classList.contains('intro-lock')"), 'broken canvas: intro bails out, app usable'); ctx.close()
     b.close()
 print('ALL PASSED' if not fails else f'{len(fails)} FAILED'); sys.exit(1 if fails else 0)
