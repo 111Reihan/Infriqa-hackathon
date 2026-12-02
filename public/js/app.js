@@ -246,6 +246,14 @@
       <div class="ready-parts">${r.parts.map((p) => `<div><div class="row"><span>${esc(p.label)}</span><span>${p.pct === null ? 'not measured yet' : p.pct + '%'}</span></div>${p.pct === null ? '' : bar(p.pct)}</div>`).join('')}</div>
       <p class="muted small u-m0">Weights: skills 50%, roadmap 30%, exams 20%. Targets are illustrative entry-level goals, so this is a guide, not a hiring prediction.</p></section>`;
   }
+  // Click ripple for every .btn: sets the pointer position, CSS draws the wave.
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest && e.target.closest('.btn'); if (!b || b.disabled) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--rx', `${e.clientX - r.left}px`); b.style.setProperty('--ry', `${e.clientY - r.top}px`);
+    b.classList.remove('rip'); void b.offsetWidth; b.classList.add('rip');
+    b.addEventListener('animationend', () => b.classList.remove('rip'), { once: true });
+  });
   g.Orbit = { readyCard, get state() { return state; }, get user() { return user; }, logout, ready: mePromise, save, reset, markActive, streak, esc, $, $$, toast, coach, buddy, coachHTML, wireCoach, bar, status };
   document.addEventListener('DOMContentLoaded', () => {
     renderShell();

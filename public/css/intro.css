@@ -1,0 +1,33 @@
+/* Orbit opening: night sky over a cloud sea, giant ORBIT wordmark, dive through the ring into the app. */
+.intro-lock{overflow:hidden}
+.intro{position:fixed;inset:0;z-index:100;background:#05051a;color:#fff;overflow:hidden;font-family:var(--font);--p:0;--ls:1;touch-action:none;overscroll-behavior:none}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.intro-front{pointer-events:none}
+.intro-top{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,4vw,48px);opacity:calc(1 - var(--p)*3)}
+.intro-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.8px}
+.intro-brand i{width:30px;height:30px;border-radius:10px;background:linear-gradient(140deg,#a99dff,#5b4bd6);display:grid;place-items:center;box-shadow:0 6px 22px #5b4bd666}
+.intro-brand i::after{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
+.intro-skip{border:1px solid #ffffff40;background:#ffffff10;color:#e9ebf7;border-radius:99px;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(8px);transition:background .2s,border-color .2s,transform .15s}
+.intro-skip:hover{background:#ffffff24;border-color:#ffffff80}.intro-skip:active{transform:scale(.95)}
+.intro-center{position:absolute;z-index:2;inset:0;display:grid;place-content:center;justify-items:center;gap:clamp(8px,2vh,18px);padding-bottom:12vh;pointer-events:none}
+.intro-kicker{font-size:clamp(11px,1.4vw,14px);letter-spacing:.7em;text-indent:.7em;text-transform:uppercase;color:#d9d4ff;opacity:calc(.85 - var(--p)*4)}
+.intro-word{display:flex;align-items:center;font-size:clamp(84px,21vw,270px);font-weight:800;line-height:1;letter-spacing:-.04em;transform:scale(var(--ws,1));will-change:transform}
+.intro-word .ltr{color:#ffffffe6;background:linear-gradient(180deg,#fff 20%,#b9afff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;opacity:calc(1 - (var(--p) - .04)*3.2)}
+.intro-ring{width:.8em;height:.8em;margin-right:.03em;border-radius:50%;border:.075em solid #ffffffd9;box-shadow:0 0 .12em #a99dff,0 0 .5em #5b4bd680,inset 0 0 .3em #a99dff80;background:radial-gradient(circle,#ffffff00 55%,#a99dff26 100%);opacity:calc(1 - (var(--p) - .55)*3);animation:ringPulse 5s ease-in-out infinite}
+@keyframes ringPulse{50%{box-shadow:0 0 .16em #cfc8ff,0 0 .7em #5b4bd6a6,inset 0 0 .4em #a99dff99}}
+.intro-tag{margin:0;max-width:34ch;text-align:center;color:#d9d4ff;font-size:clamp(14px,1.6vw,18px);line-height:1.5;opacity:calc(1 - var(--p)*4)}
+.intro-bottom{position:absolute;z-index:3;left:0;right:0;bottom:clamp(22px,5vh,48px);display:grid;justify-items:center;gap:14px;opacity:calc(1 - var(--p)*3)}
+.intro-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:12px;border:0;border-radius:99px;padding:15px 30px;font:inherit;font-size:16px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,#8c80ff,#5b4bd6 60%,#4a3cc0);box-shadow:0 10px 36px #5b4bd68c,inset 0 1px 0 #ffffff59;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,filter .25s}
+.intro-btn::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s}
+.intro-btn:hover{transform:translateY(-3px);box-shadow:0 16px 46px #7a69eaa6,inset 0 1px 0 #ffffff80;filter:brightness(1.06)}
+.intro-btn:hover::before{transform:translateX(120%)}
+.intro-btn:active{transform:translateY(0) scale(.96);box-shadow:0 5px 18px #5b4bd68c}
+.intro-btn .arr{display:inline-block;transition:transform .25s}.intro-btn:hover .arr{transform:translateX(5px)}
+.intro-btn:focus-visible,.intro-skip:focus-visible{outline:3px solid #cfc8ff;outline-offset:3px}
+.intro-hint{display:flex;flex-direction:column;align-items:center;gap:6px;color:#bdb6ec;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.intro-hint i{width:1px;height:26px;background:linear-gradient(#cfc8ff,transparent);animation:hintDrop 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes hintDrop{0%{transform:scaleY(0);opacity:0}40%{opacity:1}100%{transform:scaleY(1);opacity:0}}
+.intro-in{opacity:0;transform:translateY(16px);animation:introIn .9s cubic-bezier(.2,.8,.2,1) forwards}
+.intro-in.d1{animation-delay:.15s}.intro-in.d2{animation-delay:.35s}.intro-in.d3{animation-delay:.6s}.intro-in.d4{animation-delay:.85s}
+@keyframes introIn{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.intro-in{animation:none;opacity:1;transform:none}.intro-ring,.intro-hint i{animation:none}}
