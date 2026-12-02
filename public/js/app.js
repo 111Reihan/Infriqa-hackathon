@@ -148,10 +148,10 @@
     mePromise.then((m) => { if (m.user && !user) user = m.user; const b = $('#meBox'); if (b) { b.innerHTML = meHTML(); const lb = $('#logoutBtn'); if (lb) lb.addEventListener('click', logout); } });
     syncDown();
     const bar = $('#topbar');
-    if (bar) bar.innerHTML = `<span class="crumb">Orbit / <b>${esc(document.title.split('·')[0].trim())}</b></span><span class="top-right"><span id="modeBadge" class="badge" title="Checking AI status…">Checking…</span><button id="themeBtn" class="theme-btn" type="button"></button><span class="streak" title="Days in a row with activity">✦ ${streak()} day streak</span></span>`;
+    if (bar) bar.innerHTML = `<span class="crumb">Orbit / <b>${esc(document.title.split('·')[0].trim())}</b></span><span class="top-right"><span id="modeBadge" class="badge" title="Checking AI status…">Checking…</span><button id="themeBtn" class="theme-btn" type="button"></button><span class="streak" title="Days in a row with activity">${streak()} day streak</span></span>`;
     const tb = $('#themeBtn');
     if (tb) {
-      const paint = () => { const d = document.documentElement.dataset.theme === 'dark'; tb.textContent = d ? '☀ Light' : '☾ Dark'; tb.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); };
+      const paint = () => { const d = document.documentElement.dataset.theme === 'dark'; tb.textContent = d ? 'Light' : 'Dark'; tb.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); };
       paint();
       tb.addEventListener('click', () => {
         const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
