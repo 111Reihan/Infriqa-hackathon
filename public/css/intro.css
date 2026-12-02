@@ -3,10 +3,6 @@
 .intro{outline:0;position:fixed;inset:0;z-index:100;background:#05051a;color:#fff;overflow:hidden;font-family:var(--font);--p:0;--ls:1;touch-action:none;overscroll-behavior:none}
 .intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .intro-front{pointer-events:none}
-.intro-top{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,4vw,48px);opacity:calc(1 - var(--p)*3)}
-.intro-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.8px}
-.intro-brand i{width:30px;height:30px;border-radius:10px;background:linear-gradient(140deg,#a99dff,#5b4bd6);display:grid;place-items:center;box-shadow:0 6px 22px #5b4bd666}
-.intro-brand i::after{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
 .intro-center{position:absolute;z-index:2;inset:0;display:grid;place-content:center;justify-items:center;gap:clamp(8px,2vh,18px);padding-bottom:12vh;pointer-events:none}
 .intro-kicker{font-size:clamp(11px,1.4vw,14px);letter-spacing:.7em;text-indent:.7em;text-transform:uppercase;color:#d9d4ff;opacity:calc(.85 - var(--p)*4)}
 .intro-word{display:flex;align-items:center;font-size:clamp(84px,21vw,270px);font-weight:800;line-height:1;letter-spacing:-.04em;transform:scale(var(--ws,1));will-change:transform}
