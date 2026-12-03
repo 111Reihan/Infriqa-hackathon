@@ -25,8 +25,11 @@ with sync_playwright() as p:
     pg.wait_for_selector('.message.assistant:not(.thinking):nth-child(3)')
     ok('front-end development' in pg.inner_text('#conversation'), 'interactive demo returns a tailored sample answer')
     pg.click('#reset'); ok(pg.locator('.message').count() == 1, 'demo reset restores the welcome state')
-    pg.goto(BASE + '/'); pg.wait_for_selector('#view .hero')
-    ok('Get started' in pg.inner_text('#view'), 'home shows welcome')
+    pg.goto(BASE + '/'); pg.wait_for_selector('#view .tile')
+    ok(pg.locator('#view .tile').count() >= 8 and pg.locator('#view .hero').count() == 0, 'home is the logo showcase only')
+    pg.hover('li.tile:nth-of-type(1) .tile-btn'); pg.wait_for_selector('.tile.open .tile-pop', state='visible'); ok('Python' in pg.inner_text('.tile.open .tile-pop'), 'hovering a logo shows what it covers')
+    pg.keyboard.press('Escape'); pg.wait_for_selector('.tile.open', state='detached'); ok(True, 'Escape closes the logo panel')
+    pg.hover('.dd-btn >> text=Explore'); pg.click('.dd-row >> text=Career paths'); pg.wait_for_url('**/careers.html'); ok(True, 'nav dropdown opens on hover and links work')
     pg.goto(BASE + '/roadmap.html'); pg.wait_for_selector('#view')
     ok('onboarding' not in pg.url and 'guest' in pg.inner_text('body').lower(), 'roadmap shows its own guest state, not the details form')
     # onboarding -> careers

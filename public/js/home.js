@@ -1,16 +1,21 @@
 (function () {
   const { esc, $, bar } = Orbit, D = OrbitData, E = OrbitEngine, I = OrbitIcons;
-  const TECH = ['brand:python', 'brand:javascript', 'brand:html5', 'brand:react', 'brand:git', 'brand:docker', 'brand:nodedotjs', 'brand:figma', 'brand:postgresql', 'brand:tensorflow', 'brand:kaggle', 'brand:googleanalytics'];
-  const strip = () => `<section class="card" aria-label="Skills you can learn with Orbit"><h2>What you can learn here</h2><div class="logos wide">${TECH.map((t) => I.icon(t, 44)).join('')}</div></section>`;
+  // The logos are the entry point: hover or focus one to see what it covers and which careers use it.
+  const TILES = ['python', 'sql', 'web', 'js', 'react', 'backend', 'git', 'devops', 'ml', 'analytics', 'design', 'excel'];
+  const careersFor = (id) => D.CAREERS.filter((c) => c.reqs[id]).sort((x, y) => y.reqs[id] - x.reqs[id]).slice(0, 4);
+  const tile = (id) => {
+    const sk = D.SKILLS[id], cs = careersFor(id), res = sk.res && sk.res[0];
+    return `<li class="tile dd-item"><button class="tile-btn" type="button" aria-expanded="false" aria-controls="tp-${id}" aria-label="${esc(sk.name)}">${I.icon(D.LOGO.skill[id], 64)}</button>
+      <div class="tile-pop dd-panel" id="tp-${id}"><h3>${esc(sk.name)}</h3>
+        ${cs.length ? `<p class="small muted">Used in</p><div class="tile-careers">${cs.map((c) => `<a href="career.html?id=${esc(c.id)}">${I.icon(D.LOGO.career[c.id], 20)} ${esc(c.title)}</a>`).join('')}</div>` : ''}
+        ${res ? `<a class="tile-learn" href="${esc(res.url)}" target="_blank" rel="noopener noreferrer">${esc(res.title)}</a>` : ''}</div></li>`;
+  };
+  const showcase = () => `<section class="showcase" aria-label="What you can learn with Orbit"><h1 class="sr-only">Orbit</h1><ul class="tiles">${TILES.filter((id) => D.SKILLS[id]).map(tile).join('')}</ul></section>`;
+  const wireShowcase = (root) => { const ul = root.querySelector('.tiles'); if (!ul) return; Orbit.glide(ul, '.tile-btn'); Orbit.popovers(ul, '.tile', '.tile-btn', '.tile-pop'); };
   document.addEventListener('DOMContentLoaded', () => {
     const v = $('#view');
     if (!Orbit.state.onboarded) {
-      v.innerHTML = `<section class="card hero"><h2>Find a career that fits, then get a plan to reach it.</h2>
-        <div class="row"><a class="btn" href="onboarding.html">Get started</a><a class="btn ghost" href="demo.html">Try the interactive demo</a><a class="btn ghost" href="careers.html">Just look around</a><a class="btn ghost" href="login.html">Sign in</a></div></section>
-        <div class="grid g4 u-mt20">
-        ${[['compass', 'Explore', 'See careers ranked by fit with your interests and style.', 'careers.html'], ['clipboard-list', 'Assess', 'Rate your skills honestly, or check them with a quick quiz.', 'assessment.html'], ['square-pen', 'Test', 'Take exams built from your goal, gaps and roadmap.', 'exam.html'], ['chart-line', 'Track', 'Streaks, an activity heatmap and charts of your progress.', 'progress.html']]
-          .map(([ic, t, d, h]) => `<a class="card feat" href="${h}"><span class="feat-ic">${I.glyph(ic, 22)}</span><h3>${t}</h3><p class="muted">${d}</p></a>`).join('')}</div>
-        <div class="u-mt20">${strip()}</div>`;
+      v.innerHTML = showcase(); wireShowcase(v);
       return;
     }
     const s = Orbit.state, first = s.profile.name.split(/\s+/)[0] || 'there';
@@ -35,7 +40,7 @@
       <div><h3>2. What to develop</h3>${!career ? '<p class="muted">Choose a career to see the skills it needs.</p><a class="btn sm" href="careers.html">Choose a career</a>' : !s.assessed ? '<p class="muted">Rate your skills to see your gaps for ' + esc(career.title) + '.</p>' : gaps0.length ? '<ul class="reasons">' + gaps0.map((x) => `<li>${esc(x.name)}: ${esc(D.LEVELS[x.have])} → ${esc(D.LEVELS[x.need])}</li>`).join('') + '</ul><a href="gaps.html">See all skill gaps</a>' : '<p>Your ratings meet every target for ' + esc(career.title) + '.</p>'}</div>
       <div><h3>3. What to do next</h3>${nextT ? `<p>${esc(nextT.text)}</p><a href="roadmap.html">Open my roadmap</a>` : career ? '<p>Every roadmap task is done. Raise your ratings or pick a stretch career.</p>' : '<p class="muted">Pick a career and Orbit builds your step-by-step plan.</p>'}</div>
     </div></section>`;
-    v.innerHTML = `<div class="page-head"><div class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div><h1>Welcome back, ${esc(first)}</h1><p>Here is where you stand.</p></div>
+    v.innerHTML = showcase() + `<div class="page-head"><div class="eyebrow">${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div><h1>Welcome back, ${esc(first)}</h1><p>Here is where you stand.</p></div>
       ${snap}
       <div class="grid g-main">
         <section class="card"><h2>Top career fits</h2><p class="muted small">Rule-based scores from your profile.</p>
@@ -44,7 +49,7 @@
         <section class="card"><h2>Your plan</h2>${planCard}</section>
       </div>
       <div class="u-mt20">${Orbit.readyCard(s)}</div>
-      <div class="u-mt20">${strip()}</div>
       ${s.assessed ? '' : '<div class="notice u-mt20">You have not rated your skills yet. <a href="assessment.html">Take the skill assessment</a> to sharpen your matches.</div>'}`;
+    wireShowcase(v);
   });
 })();

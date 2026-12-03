@@ -128,9 +128,13 @@
   new MutationObserver((list) => { for (const m of list) m.addedNodes.forEach(paint); }).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', () => paint(document.body));
 
+  // [href, label, glyph] is a plain link; [group, [[href, label, glyph, hint], ...]] is a dropdown.
   const NAV = [
-    ['index.html', 'Home', 'house'], ['careers.html', 'Career paths', 'compass'], ['assessment.html', 'Skill assessment', 'clipboard-list'],
-    ['exam.html', 'Exams', 'square-pen'], ['gaps.html', 'Skills to develop', 'target'], ['roadmap.html', 'Learning roadmap', 'list-checks'], ['progress.html', 'Progress & goals', 'chart-line'], ['portfolio.html', 'Portfolio', 'briefcase'],
+    ['index.html', 'Home', 'house'],
+    ['Explore', [['careers.html', 'Career paths', 'compass', 'Careers ranked by fit'], ['gaps.html', 'Skills to develop', 'target', 'Your gaps for a chosen career']]],
+    ['Assess', [['assessment.html', 'Skill assessment', 'clipboard-list', 'Rate what you can do today'], ['exam.html', 'Exams', 'square-pen', 'Quizzes from your goal']]],
+    ['Plan', [['roadmap.html', 'Learning roadmap', 'list-checks', 'Step-by-step milestones'], ['progress.html', 'Progress & goals', 'chart-line', 'Streaks and charts'], ['portfolio.html', 'Portfolio', 'briefcase', 'Proof of your work']]],
+    ['settings.html', 'Settings', 'settings'],
   ];
   const GUEST_SKIP = ['index', 'onboarding', 'settings', 'login'];
   function renderShell() {
@@ -138,13 +142,17 @@
     const nav = $('#nav');
     if (!nav) return;
     const I = g.OrbitIcons;
-    const link = ([href, label, ic]) => `<a href="${href}"${href.startsWith(page) ? ' aria-current="page"' : ''}><span class="ic" aria-hidden="true">${I.glyph(ic, 18)}</span><span class="lb">${label}</span></a>`;
+    const cur = (href) => (href.startsWith(page) ? ' aria-current="page"' : '');
+    const link = ([href, label]) => `<li><a class="dd-link" href="${href}"${cur(href)}>${label}</a></li>`;
+    const group = ([name, rows], i) => `<li class="dd-item"><button class="dd-btn" type="button" aria-expanded="false" aria-controls="dd${i}"${rows.some((r) => r[0].startsWith(page)) ? ' aria-current="true"' : ''}>${name}</button>
+      <div class="dd-panel" id="dd${i}"><ul>${rows.map(([href, label, ic, hint]) => `<li><a class="dd-row" href="${href}"${cur(href)}><span class="dd-ic" aria-hidden="true">${I.glyph(ic, 18)}</span><span><b>${label}</b><small>${hint}</small></span></a></li>`).join('')}</ul></div></li>`;
     const first = state.profile.name ? state.profile.name.split(/\s+/)[0] : 'Guest';
     const meHTML = () => `<div class="me"><span class="avatar" aria-hidden="true">${esc((user ? user.name : first)[0].toUpperCase())}</span><span><b>${esc(user ? user.name : state.profile.name || 'Guest')}</b><small>${user ? 'Signed in · progress saved' : 'Guest · saved on this device only'}</small></span></div>
       ${user ? '<button id="logoutBtn" class="btn sm ghost" type="button">Sign out</button>' : '<a class="btn sm" href="login.html">Sign in to save</a>'}`;
     nav.innerHTML = `<a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">${I.glyph('rocket', 18)}</span>orbit</a>
-      <nav aria-label="Main">${NAV.map(link).join('')}</nav>
-      <div class="side-bottom"><nav aria-label="Account">${link(['settings.html', 'Settings', 'settings'])}</nav><div id="meBox">${meHTML()}</div></div>`;
+      <nav aria-label="Main"><ul class="dd">${NAV.map((n, i) => (typeof n[1] === 'string' ? link(n) : group(n, i))).join('')}</ul></nav>
+      <div class="side-bottom"><div id="meBox">${meHTML()}</div></div>`;
+    wireNav(nav);
     mePromise.then((m) => { if (m.user && !user) user = m.user; const b = $('#meBox'); if (b) { b.innerHTML = meHTML(); const lb = $('#logoutBtn'); if (lb) lb.addEventListener('click', logout); } });
     syncDown();
     const bar = $('#topbar');
@@ -254,7 +262,37 @@
     b.classList.remove('rip'); void b.offsetWidth; b.classList.add('rip');
     b.addEventListener('animationend', () => b.classList.remove('rip'), { once: true });
   });
-  g.Orbit = { readyCard, get state() { return state; }, get user() { return user; }, logout, ready: mePromise, save, reset, markActive, streak, esc, $, $$, toast, coach, buddy, coachHTML, wireCoach, bar, status };
+  // Vanilla version of a shared-layout hover pill: one element glides to whichever item is hovered or focused.
+  function glide(root, sel) {
+    const pill = document.createElement('span'); pill.className = 'glide-pill'; pill.setAttribute('aria-hidden', 'true'); root.prepend(pill);
+    const to = (el) => { pill.style.setProperty('--x', el.offsetLeft + 'px'); pill.style.setProperty('--y', el.offsetTop + 'px'); pill.style.setProperty('--w', el.offsetWidth + 'px'); pill.style.setProperty('--h', el.offsetHeight + 'px'); pill.classList.add('on'); };
+    const hide = () => pill.classList.remove('on');
+    root.addEventListener('pointerover', (e) => { const el = e.target.closest(sel); if (el && root.contains(el)) to(el); });
+    root.addEventListener('focusin', (e) => { const el = e.target.closest(sel); if (el) to(el); });
+    root.addEventListener('pointerleave', hide); root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) hide(); });
+  }
+  // Open one popover at a time: hover or focus opens, Esc or outside click closes, click toggles (touch). Keeps it on screen.
+  function popovers(root, itemSel, btnSel, panelSel) {
+    const items = [...root.querySelectorAll(itemSel)];
+    const set = (it, on) => {
+      const b = it.querySelector(btnSel); if (!b) return;
+      if (on) items.forEach((o) => o !== it && set(o, false));
+      b.setAttribute('aria-expanded', String(on)); it.classList.toggle('open', on);
+      const pn = it.querySelector(panelSel); if (on && pn) { pn.style.setProperty('--shift', '0px'); const r = pn.getBoundingClientRect(), vw = document.documentElement.clientWidth; pn.style.setProperty('--shift', (r.left < 8 ? 8 - r.left : r.right > vw - 8 ? vw - 8 - r.right : 0) + 'px'); }
+    };
+    items.forEach((it) => {
+      it.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && set(it, true));
+      it.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && !it.contains(document.activeElement) && set(it, false));
+      it.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) set(it, true); }); // keyboard only: a mouse or tap click toggles below
+      let touch = false; it.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; });
+      it.addEventListener('focusout', (e) => { if (!it.contains(e.relatedTarget)) set(it, false); });
+      const b = it.querySelector(btnSel); if (b) b.addEventListener('click', (e) => set(it, e.detail === 0 || touch ? b.getAttribute('aria-expanded') !== 'true' : true));
+    });
+    document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) items.forEach((o) => set(o, false)); });
+    document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const it = items.find((o) => o.classList.contains('open')); if (it) { const had = it.contains(document.activeElement); set(it, false); if (had) it.querySelector(btnSel).focus(); } });
+  }
+  function wireNav(nav) { const ul = nav.querySelector('.dd'); glide(ul, '.dd-link, .dd-btn'); popovers(ul, '.dd-item', '.dd-btn', '.dd-panel'); }
+  g.Orbit = { glide, popovers, readyCard, get state() { return state; }, get user() { return user; }, logout, ready: mePromise, save, reset, markActive, streak, esc, $, $$, toast, coach, buddy, coachHTML, wireCoach, bar, status };
   document.addEventListener('DOMContentLoaded', () => {
     renderShell();
     const sc = document.createElement('script'); sc.src = 'js/buddy.js'; sc.defer = true; document.body.appendChild(sc); // cat helper, loaded after the shell

@@ -36,8 +36,8 @@ with sync_playwright() as p:
     scroll(pg)
     ok(gone(pg), 'scrolling dives and removes the intro')
     ok(pg.evaluate("!document.querySelector('.layout').inert && !document.body.classList.contains('intro-lock')"), 'app interactive and scrolling restored')
-    pg.wait_for_selector('#view .hero'); ok(True, 'home content rendered')
-    pg.reload(); pg.wait_for_selector('#view .hero'); ok(pg.query_selector('.intro') is None, 'no replay in the same session')
+    pg.wait_for_selector('#view .tile'); ok(True, 'home content rendered')
+    pg.reload(); pg.wait_for_selector('#view .tile'); ok(pg.query_selector('.intro') is None, 'no replay in the same session')
     ok(not errs, f'no console errors {errs}'); ctx.close()
     for name, act in [('Wheel scroll', scroll), ('Escape key', lambda pg: pg.keyboard.press('Escape')), ('Space key', lambda pg: [pg.keyboard.press('ArrowDown') for _ in range(8)])]:
         ctx, pg, errs = new_page(b, viewport={'width': 390, 'height': 844}); pg.goto(BASE + '/'); pg.wait_for_selector('.intro'); pg.wait_for_timeout(300)
@@ -46,9 +46,9 @@ with sync_playwright() as p:
     ok(gone(pg, 1500), 'reduced motion: scroll exits instantly'); ok(not errs, 'reduced motion: no console errors'); ctx.close()
     ctx, pg, errs = new_page(b, viewport={'width': 1280, 'height': 800}); pg.add_init_script("localStorage.setItem('orbit.theme','dark')")
     pg.goto(BASE + '/'); pg.wait_for_selector('.intro'); scroll(pg); ok(gone(pg), 'dark theme: intro completes'); ok(not errs, 'dark theme: no console errors'); ctx.close()
-    ctx = b.new_context(); pg = ctx.new_page(); pg.goto(BASE + '/'); pg.wait_for_selector('#view .hero'); ok(pg.query_selector('.intro') is None, 'automated browsers skip the intro'); ctx.close()
+    ctx = b.new_context(); pg = ctx.new_page(); pg.goto(BASE + '/'); pg.wait_for_selector('#view .tile'); ok(pg.query_selector('.intro') is None, 'automated browsers skip the intro'); ctx.close()
     ctx, pg, errs = new_page(b); pg.add_init_script('HTMLCanvasElement.prototype.getContext=()=>null')  # fault injection: broken canvas must not trap the app
-    pg.goto(BASE + '/'); pg.wait_for_selector('#view .hero')
+    pg.goto(BASE + '/'); pg.wait_for_selector('#view .tile')
     ok(pg.evaluate("!document.querySelector('.intro') && !document.querySelector('.layout').inert && !document.body.classList.contains('intro-lock')"), 'broken canvas: intro bails out, app usable'); ctx.close()
     b.close()
 print('ALL PASSED' if not fails else f'{len(fails)} FAILED'); sys.exit(1 if fails else 0)
