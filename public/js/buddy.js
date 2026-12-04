@@ -28,7 +28,6 @@
     mic: ico('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
     send: ico('<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>'),
     close: ico('<path d="M18 6 6 18M6 6l12 12"/>'),
-    clear: ico('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'),
   };
 
   const root = document.createElement('div');
@@ -38,7 +37,6 @@
       <header class="bd-head">
         <span class="bd-mini" aria-hidden="true">${CAT}</span>
         <span class="bd-title"><b>Orbit Buddy</b><span id="bdMode" class="badge demo">Checking…</span></span>
-        <button id="bdClear" class="bd-ib" type="button" aria-label="Clear chat" title="Clear chat">${ICON.clear}</button>
         <button id="bdClose" class="bd-ib" type="button" aria-label="Close chat" title="Close">${ICON.close}</button>
       </header>
       <div id="bdLog" class="bd-log" role="log" aria-live="polite" aria-label="Chat messages" tabindex="0"></div>
@@ -216,7 +214,6 @@
   input.addEventListener('input', fit);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); } });
   $('#bdClose').addEventListener('click', () => setOpen(false));
-  $('#bdClear').addEventListener('click', () => { history = []; files = []; renderTray(); write(sessionStorage, CHAT, history); render(); });
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) setOpen(false); });
 
   place(); render(); renderTray();
