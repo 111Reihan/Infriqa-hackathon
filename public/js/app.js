@@ -136,6 +136,40 @@
     ['Plan', [['roadmap.html', 'Learning roadmap', 'list-checks', 'Step-by-step milestones'], ['progress.html', 'Progress & goals', 'chart-line', 'Streaks and charts'], ['portfolio.html', 'Portfolio', 'briefcase', 'Proof of your work']]],
     ['settings.html', 'Settings', 'settings'],
   ];
+  // Orbit symbol: a ring with a dot circling it, the same ring the opening animation dives through.
+  const MARK = '<svg class="mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3"/><g class="mk-orb"><circle cx="16" cy="2.8" r="2.6" fill="currentColor"/></g></svg>';
+
+  // Bottom-left profile: a round button that grows upward into a menu (account, settings, privacy).
+  function renderProfile() {
+    const I = g.OrbitIcons, layout = $('.layout');
+    if (!layout) return;
+    let pf = $('#profile');
+    const wasOpen = !!pf && pf.classList.contains('open');
+    if (!pf) { pf = document.createElement('div'); pf.id = 'profile'; layout.appendChild(pf); wireProfile(pf); }
+    const name = user ? user.name : state.profile.name || 'Guest';
+    const ic = (n) => `<span class="pf-ic" aria-hidden="true">${I.glyph(n, 16)}</span>`;
+    pf.innerHTML = `<div class="pf-box"><button id="pfBtn" class="pf-btn" type="button" aria-expanded="false" aria-controls="pfList" aria-label="Account menu for ${esc(name)}"><span class="avatar" aria-hidden="true">${esc(name[0].toUpperCase())}</span><span class="pf-who"><b>${esc(name)}</b><small>${user ? 'Signed in · progress saved' : 'Guest · saved on this device only'}</small></span></button>
+      <ul id="pfList" class="pf-list">
+        <li>${user ? `<button id="logoutBtn" class="pf-link" type="button">${ic('log-out')}Sign out</button>` : `<a class="pf-link" href="login.html">${ic('log-in')}Sign in to save</a>`}</li>
+        <li><a class="pf-link" href="settings.html"${page0 === 'settings' ? ' aria-current="page"' : ''}>${ic('settings')}Settings</a></li>
+        <li><a class="pf-link" href="privacy.html"${page0 === 'privacy' ? ' aria-current="page"' : ''}>${ic('shield')}Privacy</a></li>
+      </ul></div>`;
+    glide($('#pfList'), '.pf-link');
+    const lb = $('#logoutBtn'); if (lb) lb.addEventListener('click', logout);
+    if (wasOpen) setProfile(true);
+  }
+  const page0 = document.body.dataset.page;
+  function setProfile(on) {
+    const pf = $('#profile'), btn = $('#pfBtn'), list = $('#pfList'); if (!pf || !btn) return;
+    pf.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on));
+    if (on) pf.style.setProperty('--h', (btn.offsetHeight + list.offsetHeight + 2) + 'px');
+  }
+  function wireProfile(pf) {
+    pf.addEventListener('click', (e) => { if (e.target.closest('#pfBtn')) setProfile(!pf.classList.contains('open')); });
+    document.addEventListener('pointerdown', (e) => { if (!pf.contains(e.target)) setProfile(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pf.classList.contains('open')) { setProfile(false); const b = $('#pfBtn'); if (b) b.focus(); } });
+    pf.addEventListener('focusout', (e) => { if (!pf.contains(e.relatedTarget)) setProfile(false); });
+  }
   const GUEST_SKIP = ['index', 'onboarding', 'settings', 'login'];
   function renderShell() {
     const page = document.body.dataset.page;
@@ -146,14 +180,10 @@
     const link = ([href, label]) => `<li><a class="dd-link" href="${href}"${cur(href)}>${label}</a></li>`;
     const group = ([name, rows], i) => `<li class="dd-item"><button class="dd-btn" type="button" aria-expanded="false" aria-controls="dd${i}"${rows.some((r) => r[0].startsWith(page)) ? ' aria-current="true"' : ''}>${name}</button>
       <div class="dd-panel" id="dd${i}"><ul>${rows.map(([href, label, ic, hint]) => `<li><a class="dd-row" href="${href}"${cur(href)}><span class="dd-ic" aria-hidden="true">${I.glyph(ic, 18)}</span><span><b>${label}</b><small>${hint}</small></span></a></li>`).join('')}</ul></div></li>`;
-    const first = state.profile.name ? state.profile.name.split(/\s+/)[0] : 'Guest';
-    const meHTML = () => `<div class="me"><span class="avatar" aria-hidden="true">${esc((user ? user.name : first)[0].toUpperCase())}</span><span><b>${esc(user ? user.name : state.profile.name || 'Guest')}</b><small>${user ? 'Signed in · progress saved' : 'Guest · saved on this device only'}</small></span></div>
-      ${user ? '<button id="logoutBtn" class="btn sm ghost" type="button">Sign out</button>' : '<a class="btn sm" href="login.html">Sign in to save</a>'}`;
-    nav.innerHTML = `<a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">${I.glyph('rocket', 18)}</span>orbit</a>
-      <nav aria-label="Main"><ul class="dd">${NAV.map((n, i) => (typeof n[1] === 'string' ? link(n) : group(n, i))).join('')}</ul></nav>
-      <div class="side-bottom"><div id="meBox">${meHTML()}</div></div>`;
+    nav.innerHTML = `<a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">${MARK}</span>orbit</a>
+      <nav aria-label="Main"><ul class="dd">${NAV.map((n, i) => (typeof n[1] === 'string' ? link(n) : group(n, i))).join('')}</ul></nav>`;
     wireNav(nav);
-    mePromise.then((m) => { if (m.user && !user) user = m.user; const b = $('#meBox'); if (b) { b.innerHTML = meHTML(); const lb = $('#logoutBtn'); if (lb) lb.addEventListener('click', logout); } });
+    renderProfile(); mePromise.then((m) => { if (m.user && !user) user = m.user; renderProfile(); });
     syncDown();
     const bar = $('#topbar');
     if (bar) bar.innerHTML = `<span class="crumb">Orbit / <b>${esc(document.title.split('·')[0].trim())}</b></span><span class="top-right"><span id="modeBadge" class="badge" title="Checking AI status…">Checking…</span><button id="themeBtn" class="theme-btn" type="button"></button><span class="streak" title="Days in a row with activity">${streak()} day streak</span></span>`;
@@ -292,9 +322,10 @@
     document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const it = items.find((o) => o.classList.contains('open')); if (it) { const had = it.contains(document.activeElement); set(it, false); if (had) it.querySelector(btnSel).focus(); } });
   }
   function wireNav(nav) { const ul = nav.querySelector('.dd'); glide(ul, '.dd-link, .dd-btn'); popovers(ul, '.dd-item', '.dd-btn', '.dd-panel'); }
-  g.Orbit = { glide, popovers, readyCard, get state() { return state; }, get user() { return user; }, logout, ready: mePromise, save, reset, markActive, streak, esc, $, $$, toast, coach, buddy, coachHTML, wireCoach, bar, status };
+  g.Orbit = { mark: MARK, glide, popovers, readyCard, get state() { return state; }, get user() { return user; }, logout, ready: mePromise, save, reset, markActive, streak, esc, $, $$, toast, coach, buddy, coachHTML, wireCoach, bar, status };
   document.addEventListener('DOMContentLoaded', () => {
     renderShell();
     const sc = document.createElement('script'); sc.src = 'js/buddy.js'; sc.defer = true; document.body.appendChild(sc); // cat helper, loaded after the shell
+    const sk = document.createElement('script'); sk.src = 'js/sky.js'; sk.defer = true; document.body.appendChild(sk); // night-sky background
   });
 })(window);

@@ -19,18 +19,7 @@
   history = history.filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string').slice(-30);
   let busy = false, dragMoved = false, mode = { ai: false, signedIn: false };
 
-  const CAT = `<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true" focusable="false">
-    <circle cx="32" cy="32" r="31" fill="#5b4bd6"/>
-    <polygon points="13,28 15,9 31,19" fill="#f6b26b"/><polygon points="51,28 49,9 33,19" fill="#f6b26b"/>
-    <polygon points="17,24 18,14 26,19" fill="#f4a3b6"/><polygon points="47,24 46,14 38,19" fill="#f4a3b6"/>
-    <ellipse cx="32" cy="37" rx="20" ry="17" fill="#f6b26b"/>
-    <path d="M28 22 v5 M32 21 v6 M36 22 v5" stroke="#d98a3d" stroke-width="2" stroke-linecap="round" fill="none"/>
-    <ellipse cx="24" cy="35" rx="3" ry="3.8" fill="#1f2335"/><ellipse cx="40" cy="35" rx="3" ry="3.8" fill="#1f2335"/>
-    <circle cx="25" cy="33.5" r="1.1" fill="#fff"/><circle cx="41" cy="33.5" r="1.1" fill="#fff"/>
-    <polygon points="29,42 35,42 32,46" fill="#e0708c"/>
-    <path d="M32 46 q-3 4 -7 2 M32 46 q3 4 7 2" stroke="#1f2335" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <path d="M10 40 h9 M10 45 l9 -2 M54 40 h-9 M54 45 l-9 -2" stroke="#fff" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-  </svg>`;
+  const CAT = '<img src="img/buddy.jpg" alt="" width="256" height="256" draggable="false">';
 
   const root = document.createElement('div');
   root.id = 'buddy';

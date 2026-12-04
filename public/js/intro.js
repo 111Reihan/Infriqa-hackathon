@@ -24,13 +24,12 @@
   document.body.classList.add('intro-lock');
   if (layout) layout.inert = true;
 
-  const bail = () => { document.body.classList.remove('intro-lock'); if (layout) layout.inert = false; el.remove(); };
+  const bail = () => { document.body.classList.remove('intro-lock'); if (layout) layout.inert = false; el.remove(); document.dispatchEvent(new Event('orbit:intro-done')); };
   try {
   const $ = (s) => el.querySelector(s);
   const back = $('.intro-back'), front = $('.intro-front'), bx = back.getContext('2d'), fx = front.getContext('2d');
   const word = $('.intro-word'), ring = $('.intro-ring');
   let W = 0, H = 0, D = 1, target = 0, p = 0, auto = 0, done = false, last = performance.now(), ringR = 1;
-  const mist = (() => { const c = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); return /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : [246, 247, 251]; })();
 
   // --- scene data ---
   const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -97,7 +96,7 @@
   function frame(now) { try { step(now); } catch (e) { finish(); } } // never leave the user stuck behind a broken animation
   function step(now) {
     if (done) return;
-    const dt = Math.min((now - last) / 1000, 0.25); // wall-clock based so a slow device still finishes the dive on time last = now;
+    const dt = Math.min((now - last) / 1000, 0.25); last = now; // wall-clock based so a slow device still finishes the dive on time
     if (auto) target = clamp(target + dt / auto);
     p += (target - p) * Math.min(1, dt * 5);
     if (Math.abs(target - p) < 0.0005) p = target;
@@ -106,9 +105,8 @@
     word.style.setProperty('--ws', s.toFixed(4));
     const t = now / 1000;
     paintSky(t); fx.clearRect(0, 0, W, H); paintClouds(t);
-    // everything dissolves into the app's own background colour
-    const m = smooth(0.3, 0.96, p);
-    if (m > 0) { fx.fillStyle = `rgba(${mist[0]},${mist[1]},${mist[2]},${m})`; fx.fillRect(0, 0, W, H); }
+    // the whole scene dissolves into the app's own night sky, which is the same colours underneath
+    el.style.setProperty('opacity', (1 - smooth(0.8, 0.99, p)).toFixed(3));
     if (p >= 0.998) return finish();
     requestAnimationFrame(frame);
   }
@@ -120,6 +118,7 @@
     el.remove(); removeEventListener('resize', build); removeEventListener('keydown', onKey);
     if (!reduce) { document.body.classList.add('intro-reveal'); setTimeout(() => document.body.classList.remove('intro-reveal'), 1400); } // app eases in over the matching background
     const main = document.getElementById('main'); if (main) main.focus({ preventScroll: true });
+    document.dispatchEvent(new Event('orbit:intro-done')); // the home logo ring flies out now
   }
   const enter = (secs) => { if (reduce) return finish(); auto = secs; }; // used by Esc only: scroll is the one visible way in
   el.addEventListener('wheel', (e) => { e.preventDefault(); auto = 0; target = clamp(target + e.deltaY * 0.0011); if (reduce && target > 0.3) finish(); }, { passive: false });

@@ -41,7 +41,7 @@
     const v = $('#view');
     const [st, me] = await boot;
     if (me.user) {
-      v.innerHTML = `<section class="card login"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">${I.glyph('rocket', 18)}</span>orbit</a><h1>You are signed in</h1><p>Signed in as <b>${esc(me.user.name)}</b>. Your progress saves automatically.</p><a class="btn" href="${esc(next)}">Continue</a></section>`;
+      v.innerHTML = `<section class="card login"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">${Orbit.mark}</span>orbit</a><h1>You are signed in</h1><p>Signed in as <b>${esc(me.user.name)}</b>. Your progress saves automatically.</p><a class="btn" href="${esc(next)}">Continue</a></section>`;
       return;
     }
     const emailOn = st.email !== false;
@@ -49,7 +49,7 @@
     const body = pending ? `${note(pending, 'ok')}<p class="center muted"><a href="#" data-mode="in">Back to sign in</a></p>` : emailOn ? formHTML(st) : note('Email sign-in is not available on this server. You can still continue as a guest.', 'bad');
     v.innerHTML = `<div class="split">
       <section class="split-form"><div class="split-in">
-        <a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">${I.glyph('rocket', 18)}</span>orbit</a>
+        <a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">${Orbit.mark}</span>orbit</a>
         <h1 class="rise d1">${title}</h1>
         <p class="muted rise d2">Your skills, exam results and roadmap can be saved to your account and follow you across devices. No account is needed to look around.</p>
         ${flash ? note(flash.text, flash.kind) : ''}

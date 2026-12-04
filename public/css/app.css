@@ -12,7 +12,7 @@ a{color:var(--purple)}
 .layout{min-height:100vh}
 #nav{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px clamp(14px,3vw,40px);display:flex;align-items:center;gap:18px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-1px;color:var(--ink);text-decoration:none}
-.brand-icon{width:32px;height:32px;border-radius:10px;background:var(--btn);color:#fff;display:grid;place-items:center;font-size:18px}
+.brand-icon{width:34px;height:34px;color:#cfc8ff;display:grid;place-items:center;filter:drop-shadow(0 0 8px #8f84f5b0)}
 #nav nav{flex:1;display:flex;justify-content:center}
 .dd{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:2px;position:relative}
 .dd>li{position:relative;z-index:1}
@@ -31,7 +31,6 @@ a{color:var(--purple)}
 .dd-ic{width:36px;height:36px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;flex:none;color:var(--purple)}
 .dd-row:hover .dd-ic{background:var(--card)}
 .ic{width:20px;text-align:center}
-#meBox .me{display:flex;gap:10px;align-items:center}.me b{display:block;font-size:13px}.me small{color:var(--muted);font-size:12px}
 .avatar{width:36px;height:36px;border-radius:50%;background:var(--pale);display:grid;place-items:center;color:var(--purple);font-weight:700;flex:none}
 main{padding:0 40px 56px;max-width:1180px;width:100%;margin:0 auto}
 #topbar{max-width:1180px;margin:0 auto;padding:0 40px;min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -102,8 +101,6 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px
   #nav{flex-wrap:wrap;gap:8px;padding:8px 12px}.brand{font-size:18px}.brand-icon{display:none}
   #nav nav{order:3;flex-basis:100%;justify-content:flex-start;overflow:visible}.dd{flex-wrap:wrap}.dd-link,.dd-btn{padding:7px 10px}
   .dd>li.dd-item{position:static}.dd{position:static}.dd .glide-pill{display:none}.dd .dd-panel{position:absolute;left:12px;right:12px;top:100%;padding-top:0;transform:translateY(6px)}.dd .dd-item.open .dd-panel{transform:none}.dd-panel>ul{min-width:0}
-  #meBox .me{flex-wrap:nowrap}#meBox .me b,#meBox .avatar{display:none}#meBox .me>div{display:flex;align-items:center}
-  #meBox{margin-left:auto}.me small{display:none}
   main{padding:0 16px 40px}#topbar{padding:0 16px}.g2,.g3,.g-main{grid-template-columns:1fr}.page-head h1{font-size:25px}.card{padding:18px}
   .top-right .streak{display:none}
 }
@@ -210,6 +207,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px
 #buddy{position:fixed;z-index:40;right:20px;bottom:20px}
 #buddy .u-m0{margin:0}
 .bd-cat{display:block;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:var(--card);box-shadow:0 6px 20px #1f23353d;cursor:grab;touch-action:none;transition:transform .15s}
+.bd-cat img,.bd-mini img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.bd-cat{border:2px solid var(--purple)}
 .bd-cat:hover{transform:scale(1.06)}.bd-dragging .bd-cat{cursor:grabbing;transform:scale(1.1)}
 .bd-cat:focus-visible,#buddy button:focus-visible,#buddy input:focus-visible,.bd-log:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
 .bd-s .bd-cat{width:44px;height:44px}.bd-l .bd-cat{width:76px;height:76px}
@@ -251,24 +250,78 @@ a.card.feat:hover{transform:translateY(-4px);box-shadow:0 14px 34px #5b4bd624;bo
 a.card.feat:active{transform:translateY(-1px) scale(.99)}
 @media(prefers-reduced-motion:reduce){.btn.rip::after{animation:none;opacity:0}}
 
-/* ---- home showcase: logos are the entry point ---- */
-.showcase{overflow-x:clip;min-height:calc(100vh - 190px);display:grid;place-items:center;padding:20px 0}
-.tiles{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:26px;justify-content:center;max-width:820px;position:relative}
-.tile{position:relative;z-index:1}
-.tiles .glide-pill{--pr:28px}
-.tile-btn{border:0;background:none;padding:14px;border-radius:28px;cursor:pointer;display:block;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.tile:hover .tile-btn,.tile.open .tile-btn{transform:translateY(-6px) scale(1.08)}
-.tile-btn:active{transform:scale(.95)}
-.tile-pop{left:50%;margin-left:-130px;width:260px;z-index:5}
+/* ---- night sky: the same colours the opening animation ends on, so the intro dissolves into the app ---- */
+html[data-theme=dark]{background:#04041a linear-gradient(180deg,#04041a 0%,#0a0830 36%,#15104a 68%,#241a72 100%) fixed}
+html[data-theme=dark] body{background:transparent}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html[data-theme=light] #sky{display:none}
+[data-theme=dark] #nav{background:#06061c8c;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border-bottom-color:#a99dff29}
+[data-theme=dark] .card{background:#0e0d329e;backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);border-color:#a99dff2e}
+.mark{display:block;width:100%;height:100%}.mk-orb{transform-origin:16px 16px;animation:mkSpin 10s linear infinite}
+@keyframes mkSpin{to{transform:rotate(360deg)}}
+[data-theme=light] .brand-icon{color:var(--btn);filter:none}
+
+/* ---- bottom-left profile: a round button that grows upward into a menu ---- */
+#profile{position:fixed;left:18px;bottom:18px;z-index:30;width:56px;height:56px}
+.pf-box{position:absolute;left:0;bottom:0;width:56px;height:56px;display:flex;flex-direction:column-reverse;overflow:hidden;border-radius:28px;background:var(--card);border:1px solid var(--border2);box-shadow:0 10px 30px #0005;transition:width .5s cubic-bezier(.2,.9,.25,1.1),height .5s cubic-bezier(.2,.9,.25,1.1),border-radius .5s cubic-bezier(.2,.9,.25,1.1)}
+[data-theme=dark] .pf-box{background:#0b0a2ad9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-color:#a99dff47}
+#profile.open .pf-box{width:min(272px,calc(100vw - 36px));height:var(--h,220px);border-radius:22px}
+.pf-btn{display:flex;align-items:center;gap:10px;flex:none;width:100%;min-height:54px;padding:8px 9px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:inherit;transition:transform .2s}
+.pf-btn:active .avatar{transform:scale(.92)}
+.pf-btn .avatar{transition:transform .2s,background .2s}.pf-btn:hover .avatar{background:var(--purple);color:var(--bg)}
+.pf-who{display:block;white-space:nowrap;opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .3s}
+#profile.open .pf-who{opacity:1;transform:none;transition-delay:.15s}
+.pf-who b{display:block;font-size:14px;line-height:1.2}.pf-who small{display:block;color:var(--muted);font-size:12px}
+.pf-list{position:relative;list-style:none;margin:0;padding:8px 8px 2px;display:grid;gap:2px;visibility:hidden;border-bottom:1px solid var(--line);transition:visibility 0s .5s}
+#profile.open .pf-list{visibility:visible;transition-delay:0s}
+.pf-list li{position:relative;z-index:1;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s}
+#profile.open .pf-list li{opacity:1;transform:none;transition:opacity .35s,transform .4s cubic-bezier(.2,.9,.25,1.1)}
+#profile.open .pf-list li:nth-child(3){transition-delay:.12s}#profile.open .pf-list li:nth-child(2){transition-delay:.18s}#profile.open .pf-list li:nth-child(1){transition-delay:.24s}
+.pf-link{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
+.pf-link::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--purple);transform:scaleY(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.pf-link:hover::before,.pf-link:focus-visible::before,.pf-link[aria-current]::before{transform:scaleY(1)}
+.pf-link:hover,.pf-link:focus-visible{color:var(--purple)}
+.pf-ic{display:grid;place-items:center;color:var(--purple)}
+.pf-list .glide-pill{--pr:12px}
+@media(prefers-reduced-motion:reduce){.pf-box,.pf-list li,.pf-who,.mk-orb{transition:none;animation:none}}
+@media(max-width:760px){#profile{left:12px;bottom:12px}}
+@media print{#profile,#sky{display:none!important}}
+
+/* ---- home: logos orbit a ring; scroll, drag or arrow keys spin it ---- */
+body[data-page=index] #nav{position:fixed;left:0;right:0;top:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s}
+body[data-page=index] #topbar{position:fixed;top:66px;left:0;right:0;margin:0 auto;z-index:15;min-height:0;padding-block:6px;transition:opacity .7s}
+body[data-page=index].nav-hidden #nav{transform:translateY(-100%);opacity:0}
+body[data-page=index].nav-hidden #topbar{opacity:0}
+body[data-page=index] main{max-width:none;padding:0}
+.orbit-stage{position:relative;height:100vh;height:100svh;overflow-x:clip;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:grab}
+.orbit-stage.lock{touch-action:none}.orbit-stage.dragging{cursor:grabbing}
+.orbit-core{position:absolute;left:50%;top:50%;width:clamp(88px,15vmin,150px);aspect-ratio:1;transform:translate(-50%,-50%);color:#cfc8ff;filter:drop-shadow(0 0 26px #8f84f5);pointer-events:none}
+.orbit-core .mk-orb{animation:none;transform:rotate(var(--a,0rad))}
+.orbit-track{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #a99dff2e;border-radius:50%;pointer-events:none;box-shadow:0 0 60px #5b4bd633 inset}
+.tiles{list-style:none;margin:0;padding:0;position:absolute;inset:0;pointer-events:none}
+.tile{position:absolute;left:0;top:0;pointer-events:none}
+.orbit-stage.live .tile{pointer-events:auto}
+.tile-btn{--s:1;display:grid;place-items:center;width:clamp(58px,8vw,92px);height:clamp(58px,8vw,92px);padding:0;border:1px solid #a99dff4d;border-radius:50%;background:#14124a99;box-shadow:0 10px 30px #0007;cursor:pointer;transform:scale(var(--s));transition:box-shadow .3s,border-color .3s,background .3s}
+.tile-btn svg{width:58%;height:58%}
+.tile:hover .tile-btn,.tile.open .tile-btn{--s:1.15;border-color:#cfc8ff;background:#2a2390cc;box-shadow:0 0 0 6px #a99dff22,0 14px 40px #000a,0 0 36px #8f84f588;opacity:1!important}
+.tile-btn:active{filter:brightness(1.2)}
+.tile.open{z-index:500!important}
+.tile-pop{left:50%;margin-left:-130px;width:260px}
 .tile-pop::before{content:"";position:absolute;inset:10px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px #0000004d;z-index:-1}
-.tile-pop{padding:22px 18px 16px;padding-top:26px}
+.tile-pop{padding:26px 18px 16px;text-align:left;cursor:default}
+.tile.up .tile-pop{top:auto;bottom:100%;padding:16px 18px 26px;transform:translate(var(--shift,0),-6px)}
+.tile.up.open .tile-pop{transform:translate(var(--shift,0),0)}
+.tile.up .tile-pop::before{inset:0 0 10px}
 .tile-pop h3{margin:0 0 8px;font-size:16px}
 .tile-careers{display:grid;gap:4px;margin:6px 0 12px}.tile-careers a{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:13px;padding:4px 6px;border-radius:8px}.tile-careers a:hover{background:var(--pale);color:var(--purple)}
 .tile-learn{font-size:13px}
-@media(prefers-reduced-motion:reduce){.glide-pill,.dd-panel,.tile-btn{transition:none}}
-.tile.open{z-index:6}
-#meBox .me small{display:none}#meBox .me{gap:8px}
-/* the clip box matches the viewport edge so a popover clamped to the viewport is never cut off */
-.showcase{margin-inline:-40px;padding-inline:40px}
-@media(max-width:980px){.showcase{margin-inline:-24px;padding-inline:24px}}
-@media(max-width:760px){.showcase{margin-inline:-16px;padding-inline:16px}}
+.orbit-more{position:absolute;left:50%;bottom:14px;width:40px;height:40px;margin-left:-20px;border:1px solid #a99dff4d;border-radius:50%;background:#14124a99;cursor:pointer;display:grid;place-items:center;z-index:2;transition:transform .25s,background .25s}
+.orbit-more:hover{transform:translateY(3px);background:#2a2390cc}
+.orbit-more i{width:9px;height:9px;border-right:2px solid #cfc8ff;border-bottom:2px solid #cfc8ff;transform:translateY(-2px) rotate(45deg)}
+@media(max-width:760px){.orbit-more{bottom:70px}}
+@media(prefers-reduced-motion:reduce){.glide-pill,.dd-panel,.tile-btn,#nav{transition:none!important}}
+body[data-page=index].intro-reveal #nav,body[data-page=index].intro-reveal #topbar,body[data-page=index].intro-reveal .orbit-stage{animation:none}
+.home-dash{max-width:1180px;margin:0 auto;padding:70px 40px 96px}
+@media(max-width:980px){.home-dash{padding:60px 24px 96px}}
+@media(max-width:760px){.home-dash{padding:50px 16px 96px}}
+body.home-scrolled #topbar{opacity:0;pointer-events:none}
