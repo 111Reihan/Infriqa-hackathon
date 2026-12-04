@@ -42,7 +42,6 @@
         <button id="bdClose" class="bd-ib" type="button" aria-label="Close chat" title="Close">${ICON.close}</button>
       </header>
       <div id="bdLog" class="bd-log" role="log" aria-live="polite" aria-label="Chat messages" tabindex="0"></div>
-      <div id="bdChips" class="bd-chips"></div>
       <p id="bdErr" class="bd-err" role="status"></p>
       <ul id="bdFiles" class="bd-files" aria-label="Attached files"></ul>
       <form id="bdForm" class="bd-form" autocomplete="off">
@@ -58,7 +57,7 @@
   document.body.appendChild(root);
 
   const $ = (s) => root.querySelector(s);
-  const panel = $('#bdPanel'), cat = $('#bdCat'), log = $('#bdLog'), chips = $('#bdChips'), input = $('#bdInput'), form = $('#bdForm');
+  const panel = $('#bdPanel'), cat = $('#bdCat'), log = $('#bdLog'), input = $('#bdInput'), form = $('#bdForm');
   const tray = $('#bdFiles'), errEl = $('#bdErr'), pick = $('#bdPick'), mic = $('#bdMic'), send = $('#bdSend');
 
   // ----- the cat: position, drag, keys -----
@@ -110,17 +109,11 @@
     log.appendChild(m); log.scrollTop = log.scrollHeight;
     return m;
   }
-  function showChips(list) {
-    chips.innerHTML = (list || []).slice(0, 4).map((c) => `<button type="button" class="bd-chip">${esc(c)}</button>`).join('');
-    log.scrollTop = log.scrollHeight; // the chip row changes the log's height, so keep the newest message in view
-  }
   const GREETING = 'Meow! Ask me about careers, skills, study doubts or Orbit.';
-  const START_CHIPS = ['What should I do next?', 'Which career fits me?', 'Which skills should I develop?', 'How is readiness calculated?'];
   function render() {
     log.innerHTML = '';
     addMsg('assistant', GREETING);
     history.forEach((m) => addMsg(m.role, m.content, m.src, m.names, m.auto));
-    showChips(history.length ? [] : START_CHIPS);
   }
 
   // ----- attachments -----
@@ -196,7 +189,7 @@
     if ((!text && !files.length) || busy) return;
     busy = true; if (rec) rec.stop();
     const sent = files, names = sent.map((f) => f.name);
-    files = []; renderTray(); input.value = ''; fit(); showChips([]); errEl.textContent = '';
+    files = []; renderTray(); input.value = ''; fit(); errEl.textContent = '';
     history.push({ role: 'user', content: text || 'Please explain this file.', names, auto: !text }); addMsg('user', text, '', names, !text);
     const wait = addMsg('assistant', 'Thinking…'); wait.setAttribute('aria-busy', 'true'); send.disabled = true;
     let r;
@@ -206,7 +199,7 @@
     addMsg('assistant', r.text, r.source);
     if (r.note) { const n = document.createElement('p'); n.className = 'muted small bd-note'; n.textContent = r.note; log.lastChild.appendChild(n); }
     history = history.slice(-30); write(sessionStorage, CHAT, history);
-    showChips(r.chips); busy = false; send.disabled = false; input.focus();
+    busy = false; send.disabled = false; input.focus();
   }
 
   // ----- open / close: the panel docks on the right and the page makes room for it -----
@@ -222,7 +215,6 @@
   form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
   input.addEventListener('input', fit);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); } });
-  chips.addEventListener('click', (e) => { const b = e.target.closest('.bd-chip'); if (b) ask(b.textContent); });
   $('#bdClose').addEventListener('click', () => setOpen(false));
   $('#bdClear').addEventListener('click', () => { history = []; files = []; renderTray(); write(sessionStorage, CHAT, history); render(); });
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) setOpen(false); });

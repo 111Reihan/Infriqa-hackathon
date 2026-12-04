@@ -233,8 +233,6 @@ body[data-page=index] #nav,body[data-page=index] #topbar{transition:transform .7
 .bd-msg.bot{align-self:flex-start;background:var(--pale);border-bottom-left-radius:4px}.bd-msg.me{align-self:flex-end;background:var(--btn);color:#fff;border-bottom-right-radius:4px}
 .bd-att{list-style:none;margin:0 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:4px}.bd-att li{padding:2px 8px;border-radius:99px;background:#ffffff2e;font-size:12px;overflow-wrap:anywhere}
 .bd-src{display:block;margin-top:4px;font-size:11px;color:var(--muted)}.bd-note{margin-top:4px!important}
-.bd-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}.bd-chips:empty{display:none}
-.bd-chip{border:1px solid var(--ghostline);background:none;color:var(--purple);border-radius:99px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer;transition:background .2s}.bd-chip:hover{background:var(--pale)}
 .bd-err{margin:0;padding:0 14px;font-size:12px;color:var(--red)}.bd-err:empty{display:none}
 .bd-files{list-style:none;margin:0;padding:6px 14px 0;display:flex;flex-wrap:wrap;gap:6px}.bd-files[hidden]{display:none}
 .bd-file{display:flex;align-items:center;gap:6px;max-width:100%;padding:3px 4px 3px 10px;border:1px solid var(--ghostline);border-radius:99px;font-size:12px}.bd-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -55,7 +55,7 @@ with sync_playwright() as p:
     ok(pg.locator('#bdPanel').is_hidden(), 'chat is closed until the cat is clicked')
     pg.click('#bdCat'); pg.wait_for_selector('#bdPanel:not([hidden])')
     ok('Demo mode' in pg.inner_text('#bdMode'), 'chat says it is demo mode (rules, not AI)')
-    pg.click('.bd-chip >> text=Which career fits me?'); pg.wait_for_selector('.bd-msg.bot .bd-src >> text=Rule-based')
+    pg.fill('#bdInput', 'Which career fits me?'); pg.press('#bdInput', 'Enter'); pg.wait_for_selector('.bd-msg.bot .bd-src >> text=Rule-based')
     ok('/100' in pg.inner_text('#bdLog'), 'chat answers from the student\'s own data and labels the answer')
     pg.fill('#bdInput', '<img src=x onerror=alert(1)> what is my readiness score'); pg.press('#bdInput', 'Enter'); pg.wait_for_selector('text=Readiness combines')
     ok(pg.locator('#bdLog img').count() == 0, 'chat shows typed text as text, never as HTML')
