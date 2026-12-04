@@ -212,7 +212,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px
 .bd-cat:focus-visible,#buddy button:focus-visible,#buddy textarea:focus-visible,.bd-log:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
 .bd-open .bd-cat{display:none}
 /* the chat is its own panel docked on the right; the page gives it room instead of sitting under it */
-:root{--bd-w:400px}
+:root{--bd-w:clamp(300px,20vw,384px)}
 .layout{transition:margin-right .35s cubic-bezier(.2,.8,.2,1)}
 body.bd-docked .layout{margin-right:var(--bd-w)}
 body.bd-docked[data-page=index] #nav,body.bd-docked[data-page=index] #topbar{right:var(--bd-w)}
