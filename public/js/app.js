@@ -235,14 +235,15 @@
 
   // Chat with the buddy. history = [{role,content}] ending with the student's question. Never throws.
   // Returns { source: 'ai'|'demo', text, chips?, note? }.
-  async function buddy(history) {
+  async function buddy(history, files) {
     const question = history.length ? history[history.length - 1].content : '';
-    const demo = (note) => Object.assign({ source: 'demo', note }, E.buddyReply(state, question));
+    const withFiles = files && files.length;
+    const demo = (note) => Object.assign({ source: 'demo', note: withFiles ? 'I can only read files when the AI is on.' + (note ? ' ' + note : '') : note }, E.buddyReply(state, question));
     const s = await status(); await mePromise;
     if (!s.ai) return demo('');
     if (!user) return demo('I answer with simple rules until you sign in. Sign in to chat with the AI.');
     try {
-      const r = await fetch('/api/chat', { method: 'POST', headers: H, body: JSON.stringify({ messages: history.slice(-10), context: E.makeCoachPayload(state, 'career_advice') }) });
+      const r = await fetch('/api/chat', { method: 'POST', headers: H, body: JSON.stringify({ messages: history.slice(-10), context: E.makeCoachPayload(state, 'career_advice'), files: withFiles ? files : undefined }) });
       const j = await r.json();
       if (r.ok && j.reply) return { source: 'ai', text: j.reply, chips: [] };
       return demo(j.error || 'AI unavailable. Using simple rules instead.');

@@ -19,7 +19,7 @@ if (legacy) console.log(`Imported ${legacy} account(s) from the old JSON store i
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const PORT = Number(process.env.PORT) || 3000;
-const MAX_BODY = 60 * 1024;
+const MAX_BODY = 60 * 1024, CHAT_BODY = 2_700_000; // chat may carry a few attached files
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -116,7 +116,7 @@ const server = http.createServer(async (req, res) => {
       if (!db.spend('ai:all', AI_DAILY_TOTAL)) { db.refund('ai:user:' + user.id); return json(res, 429, { error: 'The server has reached its daily AI limit. Try again tomorrow.' }); }
       const giveBack = () => { db.refund('ai:user:' + user.id); db.refund('ai:all'); };
       let body;
-      try { body = JSON.parse(await readBody(req) || '{}'); } catch (e) {
+      try { body = JSON.parse(await readBody(req, isChat ? CHAT_BODY : MAX_BODY) || '{}'); } catch (e) {
         giveBack();
         if (e.status === 413) { res.setHeader('Connection', 'close'); res.on('finish', () => req.destroy()); }
         return json(res, e.status || 400, { error: e.status === 413 ? 'Request too large' : 'Invalid JSON' });
@@ -128,7 +128,7 @@ const server = http.createServer(async (req, res) => {
       } catch (e) {
         giveBack(); console.error('AI error:', e.status || '', e.message);
         if (e.status === 400 && isExam) return json(res, 400, { error: 'Pick at least one valid skill.' });
-        if (e.status === 400 && isChat) return json(res, 400, { error: 'Type a question first.' });
+        if (e.status === 400 && isChat) return json(res, 400, { error: e.expose ? e.message : 'Type a question first.' });
         return json(res, e.status === 422 ? 422 : 502, { error: isExam ? 'The AI could not write questions right now. The built-in question bank still works.' : 'The AI service could not complete this request. Demo mode will be used instead.' });
       }
     }
