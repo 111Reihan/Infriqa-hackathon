@@ -4,7 +4,6 @@
 .intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .intro-front{pointer-events:none}
 .intro-center{position:absolute;z-index:2;inset:0;display:grid;place-content:center;justify-items:center;gap:clamp(8px,2vh,18px);padding-bottom:12vh;pointer-events:none}
-.intro-kicker{font-size:clamp(11px,1.4vw,14px);letter-spacing:.7em;text-indent:.7em;text-transform:uppercase;color:#d9d4ff;opacity:calc(.85 - var(--p)*4)}
 .intro-word{display:flex;align-items:center;font-size:clamp(84px,21vw,270px);font-weight:800;line-height:1;letter-spacing:-.04em;transform:scale(var(--ws,1));will-change:transform}
 .intro-word .ltr{color:#ffffffe6;background:linear-gradient(180deg,#fff 20%,#b9afff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;opacity:calc(1 - (var(--p) - .04)*3.2)}
 .intro-ring{width:.8em;height:.8em;margin-right:.03em;border-radius:50%;border:.075em solid #ffffffd9;box-shadow:0 0 .12em #a99dff,0 0 .5em #5b4bd680,inset 0 0 .3em #a99dff80;background:radial-gradient(circle,#ffffff00 55%,#a99dff26 100%);opacity:calc(1 - (var(--p) - .55)*3);animation:ringPulse 5s ease-in-out infinite}

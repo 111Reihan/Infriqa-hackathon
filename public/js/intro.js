@@ -13,9 +13,8 @@
   el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Welcome to Orbit');
   el.innerHTML = `<canvas class="intro-back" aria-hidden="true"></canvas>
     <div class="intro-center">
-      <div class="intro-in d1"><div class="intro-kicker">Career guidance</div></div>
       <div class="intro-in d2"><h1 class="intro-word" aria-label="Orbit"><span class="intro-ring" aria-hidden="true"></span><span class="ltr" aria-hidden="true">RBIT</span></h1></div>
-      <div class="intro-in d3"><p class="intro-tag">Find a career that fits, then follow a plan to reach it.</p></div>
+      <div class="intro-in d3"><p class="intro-tag">Find your path. Plan every step.</p></div>
     </div>
     <canvas class="intro-front" aria-hidden="true"></canvas>
     <div class="intro-bottom"><div class="intro-hint intro-in d4" aria-hidden="true"><i></i></div></div>`;

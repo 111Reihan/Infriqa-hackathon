@@ -38,15 +38,5 @@
       Orbit.markActive();
       if (isSettings) { Orbit.toast('Saved.'); setTimeout(() => location.reload(), 500); } else location.href = 'careers.html';
     });
-    if (isSettings) {
-      $('#exportBtn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(Orbit.state, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'orbit-data.json'; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      });
-      $('#resetBtn').addEventListener('click', () => {
-        if (confirm('Erase your profile, skills and progress on this device? This cannot be undone.')) { Orbit.reset(); location.href = 'index.html'; }
-      });
-    }
   });
 })();
