@@ -151,11 +151,19 @@
     pf.innerHTML = `<div class="pf-box"><button id="pfBtn" class="pf-btn" type="button" aria-expanded="false" aria-controls="pfList" aria-label="Account menu for ${esc(name)}"><span class="avatar" aria-hidden="true">${esc(name[0].toUpperCase())}</span><span class="pf-who"><b>${esc(name)}</b><small>${user ? 'Signed in · progress saved' : 'Guest · saved on this device only'}</small></span></button>
       <ul id="pfList" class="pf-list">
         <li>${user ? `<button id="logoutBtn" class="pf-link" type="button">${ic('log-out')}Sign out</button>` : `<a class="pf-link" href="login.html">${ic('log-in')}Sign in to save</a>`}</li>
+        <li><button id="themeBtn" class="pf-link" type="button">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}${document.documentElement.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode'}</button></li>
         <li><a class="pf-link" href="settings.html"${page0 === 'settings' ? ' aria-current="page"' : ''}>${ic('settings')}Settings</a></li>
         <li><a class="pf-link" href="privacy.html"${page0 === 'privacy' ? ' aria-current="page"' : ''}>${ic('shield')}Privacy</a></li>
       </ul></div>`;
     glide($('#pfList'), '.pf-link');
     const lb = $('#logoutBtn'); if (lb) lb.addEventListener('click', logout);
+    const tb = $('#themeBtn');
+    if (tb) tb.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('orbit.theme', next); } catch (e) { /* ignore */ }
+      renderProfile();
+    });
     if (wasOpen) setProfile(true);
   }
   const page0 = document.body.dataset.page;
@@ -186,31 +194,11 @@
     renderProfile(); mePromise.then((m) => { if (m.user && !user) user = m.user; renderProfile(); });
     syncDown();
     const bar = $('#topbar');
-    if (bar) bar.setAttribute('role', 'region'), bar.setAttribute('aria-label', 'Page tools'); // a landmark, so the breadcrumb and theme button are not loose content
-    if (bar) bar.innerHTML = `<span class="crumb">Orbit / <b>${esc(document.title.split('·')[0].trim())}</b></span><span class="top-right"><span id="modeBadge" class="badge" title="Checking AI status…">Checking…</span><button id="themeBtn" class="theme-btn" type="button"></button><span class="streak" title="Days in a row with activity">${streak()} day streak</span></span>`;
-    const tb = $('#themeBtn');
-    if (tb) {
-      const paint = () => { const d = document.documentElement.dataset.theme === 'dark'; tb.textContent = d ? 'Light' : 'Dark'; tb.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); };
-      paint();
-      tb.addEventListener('click', () => {
-        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        try { localStorage.setItem('orbit.theme', next); } catch (e) { /* ignore */ }
-        paint();
-      });
-    }
+    if (bar) bar.setAttribute('role', 'region'), bar.setAttribute('aria-label', 'Page tools'); // a landmark, so the breadcrumb is not loose content
+    if (bar) bar.innerHTML = `<span class="crumb">Orbit / <b>${esc(document.title.split('·')[0].trim())}</b></span>`;
     // Guests can use every page. Only a gentle, optional hint is shown on pages that personalise.
     const head = $('.page-head');
     if (head && !state.onboarded && !GUEST_SKIP.includes(page)) head.insertAdjacentHTML('afterend', '<div class="notice guest-note">You are exploring as a guest, so results use neutral defaults. <a href="onboarding.html">Personalise in 2 minutes</a> or <a href="login.html">sign in</a> to save your progress. Both are optional.</div>');
-    status().then((s) => {
-      const b = $('#modeBadge'); if (!b) return;
-      mePromise.then(() => {
-        const on = s.ai && user;
-        b.textContent = on ? 'AI coach: on' : s.ai ? 'AI: sign in' : 'Demo mode';
-        b.className = 'badge ' + (on ? 'ai' : 'demo');
-        b.title = on ? 'Coaching text comes from Gemini. Scores and roadmaps are rule-based.' : s.ai ? 'AI is available to signed-in accounts. Until then coaching text is rule-based templates, not AI.' : 'No API key: coaching text is rule-based templates, not AI. Scores and roadmaps are always rule-based.';
-      });
-    });
   }
 
   let statusP;
