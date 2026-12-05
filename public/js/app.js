@@ -150,20 +150,13 @@
     const ic = (n) => `<span class="pf-ic" aria-hidden="true">${I.glyph(n, 16)}</span>`;
     pf.innerHTML = `<div class="pf-box"><button id="pfBtn" class="pf-btn" type="button" aria-expanded="false" aria-controls="pfList" aria-label="Account menu for ${esc(name)}"><span class="avatar" aria-hidden="true">${esc(name[0].toUpperCase())}</span><span class="pf-who"><b>${esc(name)}</b><small>${user ? 'Signed in · progress saved' : 'Guest · saved on this device only'}</small></span></button>
       <ul id="pfList" class="pf-list">
+        <li><a class="pf-link" href="settings.html"${page0 === 'settings' ? ' aria-current="page"' : ''}>${ic('user')}Profile</a></li>
+        <li><a class="pf-link" href="progress.html"${page0 === 'progress' ? ' aria-current="page"' : ''}>${ic('chart-no-axes-column')}Progress</a></li>
+        <li><a class="pf-link" href="portfolio.html"${page0 === 'portfolio' ? ' aria-current="page"' : ''}>${ic('briefcase')}Portfolio</a></li>
         <li>${user ? `<button id="logoutBtn" class="pf-link" type="button">${ic('log-out')}Sign out</button>` : `<a class="pf-link" href="login.html">${ic('log-in')}Sign in to save</a>`}</li>
-        <li><button id="themeBtn" class="pf-link" type="button">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}${document.documentElement.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode'}</button></li>
-        <li><a class="pf-link" href="settings.html"${page0 === 'settings' ? ' aria-current="page"' : ''}>${ic('settings')}Settings</a></li>
-        <li><a class="pf-link" href="privacy.html"${page0 === 'privacy' ? ' aria-current="page"' : ''}>${ic('shield')}Privacy</a></li>
       </ul></div>`;
-    glide($('#pfList'), '.pf-link');
+    glide($('#pfList'), 'li');
     const lb = $('#logoutBtn'); if (lb) lb.addEventListener('click', logout);
-    const tb = $('#themeBtn');
-    if (tb) tb.addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = next;
-      try { localStorage.setItem('orbit.theme', next); } catch (e) { /* ignore */ }
-      renderProfile();
-    });
     if (wasOpen) setProfile(true);
   }
   const page0 = document.body.dataset.page;
