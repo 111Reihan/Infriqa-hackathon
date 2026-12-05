@@ -190,7 +190,7 @@
     }
     if (has('portfolio')) return { text: 'The Portfolio page lists your finished project tasks. You can copy it as Markdown or print it.', chips: [] };
     if (has('ai', 'claude', 'demo', 'sign in', 'login', 'account', 'save', 'sync', 'privacy', 'data')) {
-      return { text: 'Orbit works without an account. Guests keep progress in their own browser. With an email account your progress syncs across devices. I answer with fixed rules in demo mode; when the server has an AI key and you are signed in, I am powered by Claude instead.', chips: [] };
+      return { text: 'Orbit works without an account. Guests keep progress in their own browser. With an email account your progress syncs across devices. I answer with fixed rules in demo mode; when the server has an AI key and you are signed in, I am powered by Gemini instead.', chips: [] };
     }
     return { text: 'I am not sure about that one in demo mode. I can help with your career fit, skill gaps, next steps, roadmap pace, exams and readiness score. Try one of these.', chips: hi };
   }

@@ -1,12 +1,11 @@
-// One real call to the Anthropic API through the same code the server uses. Run it yourself with your key:
-//   ANTHROPIC_API_KEY=sk-ant-... node tools/check-ai.mjs
-// It spends a few cents. It prints what came back and exits 1 if the answers do not have the expected shape.
-import { hasKey, aiReady, coach, genExam, MODEL } from '../lib/ai.js';
+// One real call to the Gemini API through the same code the server uses. Run it yourself with your key:
+//   GEMINI_API_KEY=... node tools/check-ai.mjs
+// It uses a few free-tier requests. It prints what came back and exits 1 if the answers do not have the expected shape.
+import { hasKey, coach, genExam, MODEL } from '../lib/ai.js';
 await import('../public/js/data.js'); await import('../public/js/bank.js'); await import('../public/js/engine.js');
-if (!hasKey()) { console.error('Set ANTHROPIC_API_KEY first.'); process.exit(2); }
-if (!(await aiReady())) { console.error('The SDK is not installed. Run: npm install'); process.exit(2); }
+if (!hasKey()) { console.error('Set GEMINI_API_KEY first (free: https://aistudio.google.com/apikey).'); process.exit(2); }
 const fail = (m) => { console.error('FAIL:', m); process.exit(1); };
-const state = { v: 2, onboarded: true, assessed: true, career: 'data-scientist', startedAt: Date.now() - 14 * 864e5, profile: { name: '', study: 'Computer science', year: 'Year 2', interests: ['data', 'ai'], style: { analytical: 5, creative: 2, social: 3, technical: 4 }, hours: 6, weeks: 20 }, skills: { python: 2, sql: 1, statistics: 1 }, done: {}, activity: {}, notes: [], exams: [], updatedAt: Date.now() };
+const state = { v: 2, onboarded: true, assessed: true, career: 'data-scientist', startedAt: Date.now() - 14 * 864e5, profile: { name: '', study: 'Computer science', year: 'Year 2', interests: ['data', 'ai'], style: { analytical: 5, creative: 2, social: 3, technical: 4 }, hours: 6, weeks: 20 }, skills: { python: 2, sql: 1, stats: 1 }, done: {}, activity: {}, notes: [], exams: [], updatedAt: Date.now() };
 console.log('model:', MODEL);
 const payload = globalThis.OrbitEngine.makeCoachPayload(state, 'career_advice', 'What should I do first?');
 const c = await coach(payload).catch((e) => fail('coach threw: ' + (e.status || '') + ' ' + e.message));

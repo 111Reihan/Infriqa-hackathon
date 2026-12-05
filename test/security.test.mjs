@@ -14,8 +14,7 @@ let upstreamCalls = 0;
 const upstream = http.createServer((q, r) => { q.resume(); q.on('end', () => {
   upstreamCalls++;
   r.writeHead(200, { 'content-type': 'application/json' });
-  r.end(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'x', stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 },
-    content: [{ type: 'text', text: JSON.stringify({ headline: '<img src=x onerror=alert(1)>', explanations: [], next_steps: [], watch_outs: [] }) }] }));
+  r.end(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: JSON.stringify({ headline: '<img src=x onerror=alert(1)>', explanations: [], next_steps: [], watch_outs: [] }) }] }, finishReason: 'STOP' }] }));
 }); }).listen(4020);
 
 function start(env, port) {
@@ -26,8 +25,8 @@ function start(env, port) {
 }
 const get = (port, url, opt = {}) => fetch(`http://localhost:${port}${url}`, opt);
 
-const noKey = await start({ ANTHROPIC_API_KEY: '', ANTHROPIC_AUTH_TOKEN: '' }, 3200);
-const withKey = await start({ ANTHROPIC_API_KEY: KEY, ANTHROPIC_BASE_URL: 'http://localhost:4020' }, 3201);
+const noKey = await start({ GEMINI_API_KEY: '', GOOGLE_API_KEY: '' }, 3200);
+const withKey = await start({ GEMINI_API_KEY: KEY, GEMINI_BASE_URL: 'http://localhost:4020' }, 3201);
 try {
   const pages = fs.readdirSync(path.join(root, 'public')).filter((f) => f.endsWith('.html'));
   assert.ok(pages.length >= 10);

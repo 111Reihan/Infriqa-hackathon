@@ -1,6 +1,5 @@
 // Orbit server: static files + a small, key-safe AI proxy.
-// Zero runtime dependencies for demo mode. AI mode needs `@anthropic-ai/sdk`
-// and ANTHROPIC_API_KEY (read from the environment only, never sent to the browser).
+// Demo mode needs nothing. AI mode needs GEMINI_API_KEY (a free Google AI Studio key), read from the environment only, never sent to the browser.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,12 +18,12 @@ if (legacy) console.log(`Imported ${legacy} account(s) from the old JSON store i
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const PORT = Number(process.env.PORT) || 3000;
-const MAX_BODY = 60 * 1024;
+const MAX_BODY = 60 * 1024, CHAT_BODY = 2_700_000; // chat may carry a few attached files
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8',
 };
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
@@ -79,7 +78,7 @@ function serveStatic(req, res, pathname) {
     cache.set(file, e);
   }
   // HTML always revalidates; css/js may be reused for 5 minutes (ETag revalidation after that).
-  const isAsset = /\.(css|js)$/.test(file);
+  const isAsset = /\.(css|js|jpg|png|svg|webp)$/.test(file);
   const headers = { 'Content-Type': e.type, ETag: e.etag, Vary: 'Accept-Encoding', 'Cache-Control': isAsset ? 'public, max-age=300' : 'no-cache' };
   if (req.headers['if-none-match'] === e.etag) return send(res, 304, '', headers);
   if (e.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
@@ -116,7 +115,7 @@ const server = http.createServer(async (req, res) => {
       if (!db.spend('ai:all', AI_DAILY_TOTAL)) { db.refund('ai:user:' + user.id); return json(res, 429, { error: 'The server has reached its daily AI limit. Try again tomorrow.' }); }
       const giveBack = () => { db.refund('ai:user:' + user.id); db.refund('ai:all'); };
       let body;
-      try { body = JSON.parse(await readBody(req) || '{}'); } catch (e) {
+      try { body = JSON.parse(await readBody(req, isChat ? CHAT_BODY : MAX_BODY) || '{}'); } catch (e) {
         giveBack();
         if (e.status === 413) { res.setHeader('Connection', 'close'); res.on('finish', () => req.destroy()); }
         return json(res, e.status || 400, { error: e.status === 413 ? 'Request too large' : 'Invalid JSON' });
@@ -128,7 +127,8 @@ const server = http.createServer(async (req, res) => {
       } catch (e) {
         giveBack(); console.error('AI error:', e.status || '', e.message);
         if (e.status === 400 && isExam) return json(res, 400, { error: 'Pick at least one valid skill.' });
-        if (e.status === 400 && isChat) return json(res, 400, { error: 'Type a question first.' });
+        if (e.status === 429) return json(res, 429, { error: 'The free AI quota is busy right now. Try again in a minute.' });
+        if (e.status === 400 && isChat) return json(res, 400, { error: e.expose ? e.message : 'Type a question first.' });
         return json(res, e.status === 422 ? 422 : 502, { error: isExam ? 'The AI could not write questions right now. The built-in question bank still works.' : 'The AI service could not complete this request. Demo mode will be used instead.' });
       }
     }
@@ -147,5 +147,5 @@ server.headersTimeout = 10_000;
 process.on('unhandledRejection', (e) => console.error('unhandledRejection:', e && e.message));
 server.listen(PORT, HOST, () => {
   console.log(`Orbit running at http://localhost:${PORT}`);
-  console.log(hasKey() ? `AI mode: key found, model ${MODEL}` : 'Demo mode: set ANTHROPIC_API_KEY to enable AI coaching');
+  console.log(hasKey() ? `AI mode: key found, model ${MODEL}` : 'Demo mode: set GEMINI_API_KEY (free at aistudio.google.com) to enable AI');
 });

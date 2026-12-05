@@ -128,50 +128,70 @@
   new MutationObserver((list) => { for (const m of list) m.addedNodes.forEach(paint); }).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', () => paint(document.body));
 
+  // [href, label, glyph] is a plain link; [group, [[href, label, glyph, hint], ...]] is a dropdown.
   const NAV = [
-    ['index.html', 'Home', 'house'], ['careers.html', 'Career paths', 'compass'], ['assessment.html', 'Skill assessment', 'clipboard-list'],
-    ['exam.html', 'Exams', 'square-pen'], ['gaps.html', 'Skills to develop', 'target'], ['roadmap.html', 'Learning roadmap', 'list-checks'], ['progress.html', 'Progress & goals', 'chart-line'], ['portfolio.html', 'Portfolio', 'briefcase'],
+    ['index.html', 'Home', 'house'],
+    ['Explore', [['careers.html', 'Career paths', 'compass', 'Careers ranked by fit'], ['gaps.html', 'Skills to develop', 'target', 'Your gaps for a chosen career']]],
+    ['Assess', [['assessment.html', 'Skill assessment', 'clipboard-list', 'Rate what you can do today'], ['exam.html', 'Exams', 'square-pen', 'Quizzes from your goal']]],
+    ['roadmap.html', 'Plan', 'list-checks'],
+    ['settings.html', 'Settings', 'settings'],
   ];
+  // Orbit symbol: a ring with a dot circling it, the same ring the opening animation dives through.
+  const MARK = '<svg class="mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3"/><g class="mk-orb"><circle cx="16" cy="2.8" r="2.6" fill="currentColor"/></g></svg>';
+
+  // Bottom-left profile: a round button that grows upward into a menu (account, settings, privacy).
+  function renderProfile() {
+    const I = g.OrbitIcons, layout = $('.layout');
+    if (!layout) return;
+    let pf = $('#profile');
+    const wasOpen = !!pf && pf.classList.contains('open');
+    if (!pf) { pf = document.createElement('div'); pf.id = 'profile'; layout.appendChild(pf); wireProfile(pf); }
+    const name = user ? user.name : state.profile.name || 'Guest';
+    const ic = (n) => `<span class="pf-ic" aria-hidden="true">${I.glyph(n, 16)}</span>`;
+    pf.innerHTML = `<div class="pf-box"><button id="pfBtn" class="pf-btn" type="button" aria-expanded="false" aria-controls="pfList" aria-label="Account menu for ${esc(name)}"><span class="avatar" aria-hidden="true">${esc(name[0].toUpperCase())}</span><span class="pf-who"><b>${esc(name)}</b><small>${user ? 'Signed in · progress saved' : 'Guest · saved on this device only'}</small></span></button>
+      <ul id="pfList" class="pf-list">
+        <li><a class="pf-link" href="settings.html"${page0 === 'settings' ? ' aria-current="page"' : ''}>${ic('user')}Profile</a></li>
+        <li><a class="pf-link" href="progress.html"${page0 === 'progress' ? ' aria-current="page"' : ''}>${ic('chart-no-axes-column')}Progress</a></li>
+        <li><a class="pf-link" href="portfolio.html"${page0 === 'portfolio' ? ' aria-current="page"' : ''}>${ic('briefcase')}Portfolio</a></li>
+        <li>${user ? `<button id="logoutBtn" class="pf-link" type="button">${ic('log-out')}Sign out</button>` : `<a class="pf-link" href="login.html">${ic('log-in')}Sign in to save</a>`}</li>
+      </ul></div>`;
+    glide($('#pfList'), 'li');
+    const lb = $('#logoutBtn'); if (lb) lb.addEventListener('click', logout);
+    if (wasOpen) setProfile(true);
+  }
+  const page0 = document.body.dataset.page;
+  function setProfile(on) {
+    const pf = $('#profile'), btn = $('#pfBtn'), list = $('#pfList'); if (!pf || !btn) return;
+    pf.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on));
+    if (on) pf.style.setProperty('--h', (btn.offsetHeight + list.offsetHeight + 2) + 'px');
+  }
+  function wireProfile(pf) {
+    pf.addEventListener('click', (e) => { if (e.target.closest('#pfBtn')) setProfile(!pf.classList.contains('open')); });
+    document.addEventListener('pointerdown', (e) => { if (!pf.contains(e.target)) setProfile(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pf.classList.contains('open')) { setProfile(false); const b = $('#pfBtn'); if (b) b.focus(); } });
+    pf.addEventListener('focusout', (e) => { if (!pf.contains(e.relatedTarget)) setProfile(false); });
+  }
   const GUEST_SKIP = ['index', 'onboarding', 'settings', 'login'];
   function renderShell() {
     const page = document.body.dataset.page;
     const nav = $('#nav');
     if (!nav) return;
     const I = g.OrbitIcons;
-    const link = ([href, label, ic]) => `<a href="${href}"${href.startsWith(page) ? ' aria-current="page"' : ''}><span class="ic" aria-hidden="true">${I.glyph(ic, 18)}</span><span class="lb">${label}</span></a>`;
-    const first = state.profile.name ? state.profile.name.split(/\s+/)[0] : 'Guest';
-    const meHTML = () => `<div class="me"><span class="avatar" aria-hidden="true">${esc((user ? user.name : first)[0].toUpperCase())}</span><span><b>${esc(user ? user.name : state.profile.name || 'Guest')}</b><small>${user ? 'Signed in · progress saved' : 'Guest · saved on this device only'}</small></span></div>
-      ${user ? '<button id="logoutBtn" class="btn sm ghost" type="button">Sign out</button>' : '<a class="btn sm" href="login.html">Sign in to save</a>'}`;
-    nav.innerHTML = `<a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">${I.glyph('rocket', 18)}</span>orbit</a>
-      <nav aria-label="Main">${NAV.map(link).join('')}</nav>
-      <div class="side-bottom"><nav aria-label="Account">${link(['settings.html', 'Settings', 'settings'])}</nav><div id="meBox">${meHTML()}</div></div>`;
-    mePromise.then((m) => { if (m.user && !user) user = m.user; const b = $('#meBox'); if (b) { b.innerHTML = meHTML(); const lb = $('#logoutBtn'); if (lb) lb.addEventListener('click', logout); } });
+    const cur = (href) => (href.startsWith(page) ? ' aria-current="page"' : '');
+    const link = ([href, label]) => `<li><a class="dd-link" href="${href}"${cur(href)}>${label}</a></li>`;
+    const group = ([name, rows], i) => `<li class="dd-item"><button class="dd-btn" type="button" aria-expanded="false" aria-controls="dd${i}"${rows.some((r) => r[0].startsWith(page)) ? ' aria-current="true"' : ''}>${name}</button>
+      <div class="dd-panel" id="dd${i}"><ul>${rows.map(([href, label, ic, hint]) => `<li><a class="dd-row" href="${href}"${cur(href)}><span class="dd-ic" aria-hidden="true">${I.glyph(ic, 18)}</span><span><b>${label}</b><small>${hint}</small></span></a></li>`).join('')}</ul></div></li>`;
+    nav.innerHTML = `<a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">${MARK}</span>orbit</a>
+      <nav aria-label="Main"><ul class="dd">${NAV.map((n, i) => (typeof n[1] === 'string' ? link(n) : group(n, i))).join('')}</ul></nav>`;
+    wireNav(nav);
+    renderProfile(); mePromise.then((m) => { if (m.user && !user) user = m.user; renderProfile(); });
     syncDown();
     const bar = $('#topbar');
-    if (bar) bar.innerHTML = `<span class="crumb">Orbit / <b>${esc(document.title.split('·')[0].trim())}</b></span><span class="top-right"><span id="modeBadge" class="badge" title="Checking AI status…">Checking…</span><button id="themeBtn" class="theme-btn" type="button"></button><span class="streak" title="Days in a row with activity">✦ ${streak()} day streak</span></span>`;
-    const tb = $('#themeBtn');
-    if (tb) {
-      const paint = () => { const d = document.documentElement.dataset.theme === 'dark'; tb.textContent = d ? '☀ Light' : '☾ Dark'; tb.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); };
-      paint();
-      tb.addEventListener('click', () => {
-        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        try { localStorage.setItem('orbit.theme', next); } catch (e) { /* ignore */ }
-        paint();
-      });
-    }
+    if (bar) bar.setAttribute('role', 'region'), bar.setAttribute('aria-label', 'Page tools'); // a landmark, so the breadcrumb is not loose content
+    if (bar) bar.innerHTML = `<span class="crumb">Orbit / <b>${esc(document.title.split('·')[0].trim())}</b></span>`;
     // Guests can use every page. Only a gentle, optional hint is shown on pages that personalise.
     const head = $('.page-head');
     if (head && !state.onboarded && !GUEST_SKIP.includes(page)) head.insertAdjacentHTML('afterend', '<div class="notice guest-note">You are exploring as a guest, so results use neutral defaults. <a href="onboarding.html">Personalise in 2 minutes</a> or <a href="login.html">sign in</a> to save your progress. Both are optional.</div>');
-    status().then((s) => {
-      const b = $('#modeBadge'); if (!b) return;
-      mePromise.then(() => {
-        const on = s.ai && user;
-        b.textContent = on ? 'AI coach: on' : s.ai ? 'AI: sign in' : 'Demo mode';
-        b.className = 'badge ' + (on ? 'ai' : 'demo');
-        b.title = on ? 'Coaching text comes from Claude. Scores and roadmaps are rule-based.' : s.ai ? 'AI is available to signed-in accounts. Until then coaching text is rule-based templates, not AI.' : 'No API key: coaching text is rule-based templates, not AI. Scores and roadmaps are always rule-based.';
-      });
-    });
   }
 
   let statusP;
@@ -197,14 +217,15 @@
 
   // Chat with the buddy. history = [{role,content}] ending with the student's question. Never throws.
   // Returns { source: 'ai'|'demo', text, chips?, note? }.
-  async function buddy(history) {
+  async function buddy(history, files) {
     const question = history.length ? history[history.length - 1].content : '';
-    const demo = (note) => Object.assign({ source: 'demo', note }, E.buddyReply(state, question));
+    const withFiles = files && files.length;
+    const demo = (note) => Object.assign({ source: 'demo', note: withFiles ? 'I can only read files when the AI is on.' + (note ? ' ' + note : '') : note }, E.buddyReply(state, question));
     const s = await status(); await mePromise;
     if (!s.ai) return demo('');
     if (!user) return demo('I answer with simple rules until you sign in. Sign in to chat with the AI.');
     try {
-      const r = await fetch('/api/chat', { method: 'POST', headers: H, body: JSON.stringify({ messages: history.slice(-10), context: E.makeCoachPayload(state, 'career_advice') }) });
+      const r = await fetch('/api/chat', { method: 'POST', headers: H, body: JSON.stringify({ messages: history.slice(-10), context: E.makeCoachPayload(state, 'career_advice'), files: withFiles ? files : undefined }) });
       const j = await r.json();
       if (r.ok && j.reply) return { source: 'ai', text: j.reply, chips: [] };
       return demo(j.error || 'AI unavailable. Using simple rules instead.');
@@ -213,7 +234,7 @@
 
   function coachHTML(c) {
     const r = c.result;
-    const tag = c.source === 'ai' ? `<span class="badge ai">AI-generated by Claude</span>` : `<span class="badge demo">Demo mode: rule-based text, not AI</span>`;
+    const tag = c.source === 'ai' ? `<span class="badge ai">AI-generated by Gemini</span>` : `<span class="badge demo">Demo mode: rule-based text, not AI</span>`;
     const list = (a) => (a && a.length ? '<ul>' + a.map((x) => `<li>${esc(x)}</li>`).join('') + '</ul>' : '');
     return `<div class="coach">${tag}${c.note ? `<p class="muted small">${esc(c.note)}</p>` : ''}<h3>${esc(r.headline)}</h3>
       ${(r.explanations || []).map((e) => `<div class="why"><b>${esc(e.title)}</b><p>${esc(e.detail)}</p></div>`).join('')}
@@ -254,9 +275,40 @@
     b.classList.remove('rip'); void b.offsetWidth; b.classList.add('rip');
     b.addEventListener('animationend', () => b.classList.remove('rip'), { once: true });
   });
-  g.Orbit = { readyCard, get state() { return state; }, get user() { return user; }, logout, ready: mePromise, save, reset, markActive, streak, esc, $, $$, toast, coach, buddy, coachHTML, wireCoach, bar, status };
+  // Vanilla version of a shared-layout hover pill: one element glides to whichever item is hovered or focused.
+  function glide(root, sel) {
+    const pill = document.createElement('span'); pill.className = 'glide-pill'; pill.setAttribute('aria-hidden', 'true'); root.prepend(pill);
+    const to = (el) => { pill.style.setProperty('--x', el.offsetLeft + 'px'); pill.style.setProperty('--y', el.offsetTop + 'px'); pill.style.setProperty('--w', el.offsetWidth + 'px'); pill.style.setProperty('--h', el.offsetHeight + 'px'); pill.classList.add('on'); };
+    const hide = () => pill.classList.remove('on');
+    root.addEventListener('pointerover', (e) => { const el = e.target.closest(sel); if (el && root.contains(el)) to(el); });
+    root.addEventListener('focusin', (e) => { const el = e.target.closest(sel); if (el) to(el); });
+    root.addEventListener('pointerleave', hide); root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) hide(); });
+  }
+  // Open one popover at a time: hover or focus opens, Esc or outside click closes, click toggles (touch). Keeps it on screen.
+  function popovers(root, itemSel, btnSel, panelSel) {
+    const items = [...root.querySelectorAll(itemSel)];
+    const set = (it, on) => {
+      const b = it.querySelector(btnSel); if (!b) return;
+      if (on) items.forEach((o) => o !== it && set(o, false));
+      b.setAttribute('aria-expanded', String(on)); it.classList.toggle('open', on);
+      const pn = it.querySelector(panelSel); if (on && pn) { pn.style.setProperty('--shift', '0px'); const r = pn.getBoundingClientRect(), vw = document.documentElement.clientWidth; pn.style.setProperty('--shift', (r.left < 8 ? 8 - r.left : r.right > vw - 8 ? vw - 8 - r.right : 0) + 'px'); }
+    };
+    items.forEach((it) => {
+      it.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && set(it, true));
+      it.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && !it.contains(document.activeElement) && set(it, false));
+      it.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) set(it, true); }); // keyboard only: a mouse or tap click toggles below
+      let touch = false; it.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; });
+      it.addEventListener('focusout', (e) => { if (!it.contains(e.relatedTarget)) set(it, false); });
+      const b = it.querySelector(btnSel); if (b) b.addEventListener('click', (e) => set(it, e.detail === 0 || touch ? b.getAttribute('aria-expanded') !== 'true' : true));
+    });
+    document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) items.forEach((o) => set(o, false)); });
+    document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const it = items.find((o) => o.classList.contains('open')); if (it) { const had = it.contains(document.activeElement); set(it, false); if (had) it.querySelector(btnSel).focus(); } });
+  }
+  function wireNav(nav) { const ul = nav.querySelector('.dd'); glide(ul, '.dd-link, .dd-btn'); popovers(ul, '.dd-item', '.dd-btn', '.dd-panel'); }
+  g.Orbit = { mark: MARK, glide, popovers, readyCard, get state() { return state; }, get user() { return user; }, logout, ready: mePromise, save, reset, markActive, streak, esc, $, $$, toast, coach, buddy, coachHTML, wireCoach, bar, status };
   document.addEventListener('DOMContentLoaded', () => {
     renderShell();
     const sc = document.createElement('script'); sc.src = 'js/buddy.js'; sc.defer = true; document.body.appendChild(sc); // cat helper, loaded after the shell
+    const sk = document.createElement('script'); sk.src = 'js/sky.js'; sk.defer = true; document.body.appendChild(sk); // night-sky background
   });
 })(window);

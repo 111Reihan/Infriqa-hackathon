@@ -1,5 +1,5 @@
-// Orbit opening sequence (home page, once per browser session). Scroll, swipe, press a key or click
-// "Enter Orbit" to fly through the O into the app. CSP-safe: no inline script or style attributes.
+// Orbit opening sequence (home page, once per browser session). Scroll or swipe to fly through the O into the app
+// (keyboard: Arrow Down / Page Down / Space; Esc skips). CSP-safe: no inline script or style attributes.
 (() => {
   const KEY = 'orbit.intro';
   try { if (sessionStorage.getItem(KEY)) return; } catch (e) { return; }
@@ -10,28 +10,25 @@
 
   const el = document.createElement('div');
   el.className = 'intro';
-  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Welcome to Orbit');
+  el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Welcome to Orbit');
   el.innerHTML = `<canvas class="intro-back" aria-hidden="true"></canvas>
-    <div class="intro-top"><div class="intro-brand"><i aria-hidden="true"></i>orbit</div><button class="intro-skip" type="button">Skip intro</button></div>
     <div class="intro-center">
-      <div class="intro-in d1"><div class="intro-kicker">Career guidance</div></div>
       <div class="intro-in d2"><h1 class="intro-word" aria-label="Orbit"><span class="intro-ring" aria-hidden="true"></span><span class="ltr" aria-hidden="true">RBIT</span></h1></div>
-      <div class="intro-in d3"><p class="intro-tag">Find a career that fits, then follow a plan to reach it.</p></div>
+      <div class="intro-in d3"><p class="intro-tag">Find your path. Plan every step.</p></div>
     </div>
     <canvas class="intro-front" aria-hidden="true"></canvas>
-    <div class="intro-bottom"><button class="intro-btn intro-in d4" type="button">Enter Orbit <span class="arr" aria-hidden="true">→</span></button><div class="intro-hint" aria-hidden="true">Scroll<i></i></div></div>`;
+    <div class="intro-bottom"><div class="intro-hint intro-in d4" aria-hidden="true"><i></i></div></div>`;
   const layout = document.querySelector('.layout');
   document.body.append(el);
   document.body.classList.add('intro-lock');
   if (layout) layout.inert = true;
 
-  const bail = () => { document.body.classList.remove('intro-lock'); if (layout) layout.inert = false; el.remove(); };
+  const bail = () => { document.body.classList.remove('intro-lock'); if (layout) layout.inert = false; el.remove(); document.dispatchEvent(new Event('orbit:intro-done')); };
   try {
   const $ = (s) => el.querySelector(s);
   const back = $('.intro-back'), front = $('.intro-front'), bx = back.getContext('2d'), fx = front.getContext('2d');
-  const word = $('.intro-word'), ring = $('.intro-ring'), btn = $('.intro-btn');
+  const word = $('.intro-word'), ring = $('.intro-ring');
   let W = 0, H = 0, D = 1, target = 0, p = 0, auto = 0, done = false, last = performance.now(), ringR = 1;
-  const mist = (() => { const c = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); return /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : [246, 247, 251]; })();
 
   // --- scene data ---
   const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -98,7 +95,7 @@
   function frame(now) { try { step(now); } catch (e) { finish(); } } // never leave the user stuck behind a broken animation
   function step(now) {
     if (done) return;
-    const dt = Math.min((now - last) / 1000, 0.25); // wall-clock based so a slow device still finishes the dive on time last = now;
+    const dt = Math.min((now - last) / 1000, 0.25); last = now; // wall-clock based so a slow device still finishes the dive on time
     if (auto) target = clamp(target + dt / auto);
     p += (target - p) * Math.min(1, dt * 5);
     if (Math.abs(target - p) < 0.0005) p = target;
@@ -107,9 +104,8 @@
     word.style.setProperty('--ws', s.toFixed(4));
     const t = now / 1000;
     paintSky(t); fx.clearRect(0, 0, W, H); paintClouds(t);
-    // everything dissolves into the app's own background colour
-    const m = smooth(0.6, 0.97, p);
-    if (m > 0) { fx.fillStyle = `rgba(${mist[0]},${mist[1]},${mist[2]},${m})`; fx.fillRect(0, 0, W, H); }
+    // the whole scene dissolves into the app's own night sky, which is the same colours underneath
+    el.style.setProperty('opacity', (1 - smooth(0.8, 0.99, p)).toFixed(3));
     if (p >= 0.998) return finish();
     requestAnimationFrame(frame);
   }
@@ -121,24 +117,21 @@
     el.remove(); removeEventListener('resize', build); removeEventListener('keydown', onKey);
     if (!reduce) { document.body.classList.add('intro-reveal'); setTimeout(() => document.body.classList.remove('intro-reveal'), 1400); } // app eases in over the matching background
     const main = document.getElementById('main'); if (main) main.focus({ preventScroll: true });
+    document.dispatchEvent(new Event('orbit:intro-done')); // the home logo ring flies out now
   }
-  const enter = (secs) => { if (reduce) return finish(); auto = secs; }; // keep the dive animated for every exit so there is never a hard cut
-  btn.addEventListener('click', () => enter(2.6));
-  $('.intro-skip').addEventListener('click', () => enter(0.9));
+  const enter = (secs) => { if (reduce) return finish(); auto = secs; }; // used by Esc only: scroll is the one visible way in
   el.addEventListener('wheel', (e) => { e.preventDefault(); auto = 0; target = clamp(target + e.deltaY * 0.0011); if (reduce && target > 0.3) finish(); }, { passive: false });
   let ty = null;
   el.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
   el.addEventListener('touchmove', (e) => { if (ty === null) return; const y = e.touches[0].clientY; auto = 0; target = clamp(target + (ty - y) * 0.0035); ty = y; if (reduce && target > 0.3) finish(); }, { passive: true });
   function onKey(e) {
     if (e.key === 'Escape') return enter(0.9);
-    if (['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && document.activeElement !== btn)) { e.preventDefault(); auto = 0; target = clamp(target + 0.18); }
+    if (['ArrowDown', 'PageDown'].includes(e.key) || e.key === ' ') { e.preventDefault(); auto = 0; target = clamp(target + 0.18); }
     if (e.key === 'ArrowUp') { auto = 0; target = clamp(target - 0.18); }
   }
   addEventListener('keydown', onKey);
 
-  // Ripple on the main button, matching the global .btn feedback.
-  btn.addEventListener('pointerdown', (e) => { const r = btn.getBoundingClientRect(); btn.style.setProperty('--rx', `${e.clientX - r.left}px`); btn.style.setProperty('--ry', `${e.clientY - r.top}px`); btn.classList.remove('rip'); void btn.offsetWidth; btn.classList.add('rip'); });
-  btn.focus({ preventScroll: true });
+  el.focus({ preventScroll: true });
   if (reduce) { paintSky(0); paintClouds(0); } else requestAnimationFrame(frame);
 } catch (e) { bail(); }
 })();
