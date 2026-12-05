@@ -1,6 +1,5 @@
 // Orbit server: static files + a small, key-safe AI proxy.
-// Zero runtime dependencies for demo mode. AI mode needs `@anthropic-ai/sdk`
-// and ANTHROPIC_API_KEY (read from the environment only, never sent to the browser).
+// Demo mode needs nothing. AI mode needs GEMINI_API_KEY (a free Google AI Studio key), read from the environment only, never sent to the browser.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -79,7 +78,7 @@ function serveStatic(req, res, pathname) {
     cache.set(file, e);
   }
   // HTML always revalidates; css/js may be reused for 5 minutes (ETag revalidation after that).
-  const isAsset = /\.(css|js)$/.test(file);
+  const isAsset = /\.(css|js|jpg|png|svg|webp)$/.test(file);
   const headers = { 'Content-Type': e.type, ETag: e.etag, Vary: 'Accept-Encoding', 'Cache-Control': isAsset ? 'public, max-age=300' : 'no-cache' };
   if (req.headers['if-none-match'] === e.etag) return send(res, 304, '', headers);
   if (e.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
@@ -128,6 +127,7 @@ const server = http.createServer(async (req, res) => {
       } catch (e) {
         giveBack(); console.error('AI error:', e.status || '', e.message);
         if (e.status === 400 && isExam) return json(res, 400, { error: 'Pick at least one valid skill.' });
+        if (e.status === 429) return json(res, 429, { error: 'The free AI quota is busy right now. Try again in a minute.' });
         if (e.status === 400 && isChat) return json(res, 400, { error: e.expose ? e.message : 'Type a question first.' });
         return json(res, e.status === 422 ? 422 : 502, { error: isExam ? 'The AI could not write questions right now. The built-in question bank still works.' : 'The AI service could not complete this request. Demo mode will be used instead.' });
       }
@@ -147,5 +147,5 @@ server.headersTimeout = 10_000;
 process.on('unhandledRejection', (e) => console.error('unhandledRejection:', e && e.message));
 server.listen(PORT, HOST, () => {
   console.log(`Orbit running at http://localhost:${PORT}`);
-  console.log(hasKey() ? `AI mode: key found, model ${MODEL}` : 'Demo mode: set ANTHROPIC_API_KEY to enable AI coaching');
+  console.log(hasKey() ? `AI mode: key found, model ${MODEL}` : 'Demo mode: set GEMINI_API_KEY (free at aistudio.google.com) to enable AI');
 });

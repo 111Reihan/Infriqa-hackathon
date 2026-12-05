@@ -1,7 +1,7 @@
 // Orbit Buddy: a small cat in a corner. Click it and a chat panel docks on the right, beside the page instead of over it.
 // Students can type a doubt, attach files (photos, PDFs, text and code), paste or drop them in, or dictate by voice.
 // The cat can be dragged or nudged with the arrow keys; its place is remembered in this browser.
-// Answers come from Claude when the server has a key and the student is signed in; otherwise from simple rules (labelled).
+// Answers come from Gemini when the server has a key and the student is signed in; otherwise from simple rules (labelled).
 (function (g) {
   'use strict';
   const O = g.Orbit;
@@ -221,9 +221,9 @@
   O.ready.then(() => O.status()).then((s) => {
     mode = { ai: Boolean(s.ai), signedIn: Boolean(O.user) };
     const b = $('#bdMode'), on = mode.ai && mode.signedIn;
-    b.textContent = on ? 'AI: Claude' : mode.ai ? 'AI: sign in' : 'Demo mode';
+    b.textContent = on ? 'AI: Gemini' : mode.ai ? 'AI: sign in' : 'Demo mode';
     b.className = 'badge ' + (on ? 'ai' : 'demo');
-    b.title = on ? 'Answers come from Claude. Attached files are sent to it.' : mode.ai ? 'Sign in to chat with the AI. Until then answers come from simple rules, not AI.' : 'No AI key on this server. Answers come from simple rules, not AI.';
+    b.title = on ? 'Answers come from Gemini. Attached files are sent to it.' : mode.ai ? 'Sign in to chat with the AI. Until then answers come from simple rules, not AI.' : 'No AI key on this server. Answers come from simple rules, not AI.';
     if (!history.length) render();
   });
 })(window);

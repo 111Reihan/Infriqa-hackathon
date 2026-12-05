@@ -48,10 +48,11 @@
     }
   }
   let raf = 0;
+  let lastDraw = 0;
   const loop = (now) => {
     raf = 0;
     if (document.hidden || reduce) return;
-    if (document.documentElement.dataset.theme === 'dark') draw(now); // light theme hides the canvas, so skip the work
+    if (now - lastDraw > 33 && document.documentElement.dataset.theme !== 'light') { lastDraw = now; draw(now); } // 30 fps is plenty for slow clouds and twinkling; the light theme hides the canvas, so skip the work
     raf = requestAnimationFrame(loop);
   };
   const start = () => { if (!raf && !reduce) raf = requestAnimationFrame(loop); };

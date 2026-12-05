@@ -6,7 +6,7 @@ Orbit helps students explore careers, identify skill gaps, build a learning road
 
 - Explainable career-fit scores based on interests, work style, and skills.
 - Skill assessments, personalized exams, gap analysis, project roadmap, and progress tracking.
-- Optional Claude-powered career coaching; rule-based functionality remains available without an API key.
+- Optional Gemini-powered career coaching and study-doubt chat (free Google AI Studio key); rule-based functionality remains available without an API key.
 - Guest demo mode and optional encrypted accounts with synchronized progress.
 - Responsive, accessible pages and a printable project portfolio.
 - An animated opening (starfield, cloud sea, ORBIT wordmark; scroll or click to fly through the O into the app) shown once per session, skipped for reduced motion and automated browsers, plus hover/press/ripple feedback on all buttons.
@@ -21,7 +21,7 @@ npm install
 npm start
 ```
 
-Open `http://localhost:3000`. The demo works without secrets. To enable AI coaching, set `ANTHROPIC_API_KEY` in the server environment. Never put secrets in browser code or commit them. For account features, configure `ORBIT_DATA_KEY` and an SMTP provider; see `.env.example`.
+Open `http://localhost:3000`. The demo works without secrets. To enable AI, get a free key at https://aistudio.google.com/apikey and put `GEMINI_API_KEY=...` in a `.env` file next to `server.js` (git ignores it; `npm start` loads it). Free-tier requests may be used by Google to improve its products, so tell students not to share private data. Never put secrets in browser code or commit them. For account features, configure `ORBIT_DATA_KEY` and an SMTP provider; see `.env.example`.
 
 ## Quality checks
 
@@ -47,7 +47,7 @@ Browser (static HTML/CSS/JS)
   └── Same-origin API
         ├── Node.js HTTP server: security headers, auth, rate limits
         ├── SQLite: encrypted account profile/progress and usage budgets
-        └── Optional Anthropic API proxy (server-side key; bounded inputs)
+        └── Optional Gemini API proxy (server-side key; bounded inputs)
 ```
 
 The AI coach is a single optional assistant, not a multi-agent system. If entering the Agentic AI track, add and document a real multi-agent workflow before claiming that category.
