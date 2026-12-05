@@ -13,7 +13,7 @@ def watch(pg):
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.on('response', lambda r: errors.append(f'HTTP {r.status} {r.request.method} {r.url}') if r.status == 403 else None)
     # A request cut short because the test moved to another page (net::ERR_ABORTED) is not an app error.
-    pg.on('requestfailed', lambda r: None if 'ERR_ABORTED' in str(r.failure) else errors.append('reqfail ' + r.url + ' ' + str(r.failure)))
+    pg.on('requestfailed', lambda r: None if ('ERR_ABORTED' in str(r.failure) or 'NS_BINDING_ABORTED' in str(r.failure)) else errors.append('reqfail ' + r.url + ' ' + str(r.failure)))
 PAGES = ['index', 'onboarding', 'careers', 'assessment', 'exam', 'gaps', 'roadmap', 'progress', 'settings', 'login', 'portfolio', 'privacy', 'demo']
 with sync_playwright() as p:
     b = getattr(p, os.environ.get('BROWSER', 'chromium')).launch(); ctx = b.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); watch(pg)
@@ -150,7 +150,7 @@ with sync_playwright() as p:
             for n in PAGES:
                 pg4.goto(f'{BASE}/{n}.html'); pg4.wait_for_selector('h1' if n == 'demo' else '#view h1, #view h2, .page-head h1, .split h1')
                 pg4.evaluate("t => { document.documentElement.dataset.theme = t }", theme); time.sleep(1.2)  # let entrance animations finish
-                pg4.evaluate("() => { const p = document.getElementById('bdPanel'); if (p) { p.hidden = false; } }"); pg4.evaluate(axe); res = pg4.evaluate("axe.run({runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa']}).then(r => r.violations.map(v => v.id + ' x' + v.nodes.length + ' ' + v.nodes[0].target.join(' ')))")
+                pg4.evaluate("() => { const p = document.getElementById('bdPanel'); if (p) { p.hidden = false; } }"); time.sleep(0.7); pg4.evaluate(axe); res = pg4.evaluate("axe.run({runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa']}).then(r => r.violations.map(v => v.id + ' x' + v.nodes.length + ' ' + v.nodes[0].target.join(' ')))")
                 ok(not res, f'axe ({theme}) {n}.html: ' + (str(res) if res else 'no WCAG A/AA violations'))
     b.close()
 bad = [e for e in errors if 'favicon' not in e and '401' not in e and not e.startswith('HTTP 403 POST') and 'status of 403' not in e]  # 401 comes from the deliberate wrong-password check
