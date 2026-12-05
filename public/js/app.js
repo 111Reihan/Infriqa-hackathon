@@ -133,7 +133,7 @@
     ['index.html', 'Home', 'house'],
     ['Explore', [['careers.html', 'Career paths', 'compass', 'Careers ranked by fit'], ['gaps.html', 'Skills to develop', 'target', 'Your gaps for a chosen career']]],
     ['Assess', [['assessment.html', 'Skill assessment', 'clipboard-list', 'Rate what you can do today'], ['exam.html', 'Exams', 'square-pen', 'Quizzes from your goal']]],
-    ['Plan', [['roadmap.html', 'Learning roadmap', 'list-checks', 'Step-by-step milestones'], ['progress.html', 'Progress & goals', 'chart-line', 'Streaks and charts'], ['portfolio.html', 'Portfolio', 'briefcase', 'Proof of your work']]],
+    ['roadmap.html', 'Plan', 'list-checks'],
     ['settings.html', 'Settings', 'settings'],
   ];
   // Orbit symbol: a ring with a dot circling it, the same ring the opening animation dives through.
