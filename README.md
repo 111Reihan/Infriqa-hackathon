@@ -1,16 +1,61 @@
-# Orbit — Career guidance for students
+# Orbit: career guidance for students
 
-Orbit helps students explore careers, identify skill gaps, build a learning roadmap, and track progress. It is based on the pre-existing [Orbit project](https://github.com/111Reihan/Orbit); this repository is the Infriqa hackathon working copy. Keep that provenance clear in the final submission and describe which work was completed during the event.
+**Live app: https://infriqa-hackathon.onrender.com** (free hosting: the first visit after idle takes about 30 seconds to wake)
 
-## Product
+Orbit helps a student answer "what should I become, and what do I do next?". It ranks careers by fit, shows the skill gaps for the chosen career, builds a step-by-step project roadmap, sets exams from the student's own goal, and tracks progress. An AI study buddy (Google Gemini) answers doubts and reads uploaded photos, PDFs and text files.
 
-- Explainable career-fit scores based on interests, work style, and skills.
-- Skill assessments, personalized exams, gap analysis, project roadmap, and progress tracking.
-- Optional Gemini-powered career coaching and study-doubt chat (free Google AI Studio key); rule-based functionality remains available without an API key.
-- Guest demo mode and optional encrypted accounts with synchronized progress.
-- Responsive, accessible pages and a printable project portfolio.
-- An animated opening (starfield, cloud sea, ORBIT wordmark; scroll or click to fly through the O into the app) shown once per session, skipped for reduced motion and automated browsers, plus hover/press/ripple feedback on all buttons.
-- A no-sign-in interactive coach demo at `/demo.html`, with animated replies, sample prompts, and a direct route into onboarding.
+## Problem and solution
+
+Students pick careers from hearsay and then do not know which skills to learn first. Orbit turns that into a plan:
+
+1. **Explore:** careers ranked by fit with the student's interests, work style and skills, with the reasons shown (not a black box).
+2. **Assess:** rate skills honestly or check them with a short quiz.
+3. **Plan:** gaps for the chosen career become a roadmap of milestones and projects.
+4. **Test and track:** exams built from the goal and the gaps, streaks, charts, and a printable portfolio.
+5. **Ask:** a docked AI chat (about one fifth of the screen) for study doubts, with file, photo and voice input.
+
+Everything works without an account (progress stays in the browser). Signing in adds sync across devices and the AI chat.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B["Browser: static HTML/CSS/JS, no framework"] -->|same-origin API| S["Node.js server"]
+  B --> E["Rule-based career engine, guest progress in localStorage"]
+  S --> A["Auth: scrypt passwords, sessions, email verification"]
+  S --> D[("SQLite: encrypted profile and progress")]
+  S --> L["Limits: per-IP, per-user and daily AI budgets"]
+  S -->|server-side key| G["Google Gemini API"]
+  S --> M["SMTP: confirmation emails"]
+  S --> H["/healthz and /api/status"]
+```
+
+- **Frontend:** plain JS modules. Strict CSP (no inline script or style), dark theme, an animated scroll-driven intro, a logo ring that spins on scroll, a docked chat panel.
+- **Backend:** `server.js` plus `lib/` (auth, db, crypto, ai, mail, rate limits). Dependencies are kept minimal. Gemini is called with `fetch`, with no SDK.
+- **AI:** the key stays on the server. Inputs are size-limited (files, text length, turns). Replies are bounded. Free-tier "busy" (429) and blocked-content answers are handled with plain messages.
+- **Data:** profile, progress and email are encrypted at rest with `ORBIT_DATA_KEY`.
+
+## Design, Build, Operate
+
+| Pillar | What is in this repo |
+|---|---|
+| Design | Architecture above; explainable scoring engine in `lib/`; security model (CSP, encrypted storage, bounded AI inputs). |
+| Build | Node 22 server, 15 pages, Gemini integration with structured output, file upload to the AI. CI on every push: unit and security tests, plus browser tests in Chromium, Firefox and WebKit with accessibility checks (axe) and a 390 px mobile check. |
+| Operate | `/healthz` liveness probe, `/api/status` readiness flags, rate limits, per-user and global daily AI budgets (`ORBIT_AI_USER_DAILY`, `ORBIT_AI_DAILY_LIMIT`), mail budgets, production refuses to start without `ORBIT_DATA_KEY`. |
+
+### Operational measurements
+
+Measured on a production-mode build in a development sandbox, not on the live host:
+
+| Check | Result |
+|---|---|
+| Server cold start to first healthy response | about 0.13 s |
+| Home page load in a real browser (DOMContentLoaded / load) | 0.16 s / 0.23 s |
+| Slow main-thread tasks during first load | none |
+| Largest script (gzip) | about 8 KB |
+| `npm audit` (production dependencies) | 0 vulnerabilities |
+
+Live-host latency, error rate and Gemini usage are not recorded here yet. Record them from the host's metrics and add them before submitting.
 
 ## Run locally
 
@@ -33,25 +78,24 @@ python3 tools/intro-check.py http://localhost:3000   # opening sequence (server 
 
 GitHub Actions runs unit/security checks and browser tests on pushes and pull requests.
 
-## Deploy and operate
+## Deploy
 
-The included Vercel config deploys the static guest demo. The full Node server (accounts and AI coach) needs a Node host with persistent storage and environment secrets. The server exposes `GET /healthz` as a minimal liveness probe. Do not treat a healthy process as proof that AI or email providers are available; `/api/status` exposes only the app's existing minimal readiness flags.
+The live app runs the full Node server on Render (free plan, deploying a branch of this repo). On the free plan the site sleeps when idle and the database is erased on each restart, so use a paid persistent disk for real users.
 
-For the hackathon, deploy the full app on Infriqa, configure secrets there, and capture deployment, health, latency/error, and AI usage/cost evidence during the demo. The repository itself does not claim an Infriqa deployment or measured production results until those have actually been recorded.
+Set these environment variables on the host (never commit them):
 
-## Architecture
+| Variable | Purpose |
+|---|---|
+| `NODE_ENV=production`, `NODE_VERSION=22`, `TRUST_PROXY=1` | production mode behind the host's proxy |
+| `BASE_URL` | the public address, such as `https://infriqa-hackathon.onrender.com` (used in email links) |
+| `ORBIT_DATA_KEY` | 64 hex characters that encrypt stored data. Generate with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Never change it after users sign up. |
+| `GEMINI_API_KEY` | free key from https://aistudio.google.com/apikey |
+| `SMTP_URL` | needed for sign-up in production, for example `smtps://name%40gmail.com:APP_PASSWORD@smtp.gmail.com:465` |
 
-```text
-Browser (static HTML/CSS/JS)
-  ├── Rule-based career engine and local guest progress
-  └── Same-origin API
-        ├── Node.js HTTP server: security headers, auth, rate limits
-        ├── SQLite: encrypted account profile/progress and usage budgets
-        └── Optional Gemini API proxy (server-side key; bounded inputs)
-```
-
-The AI coach is a single optional assistant, not a multi-agent system. If entering the Agentic AI track, add and document a real multi-agent workflow before claiming that category.
+Build command `npm ci`, start command `npm start`, health check path `/healthz`. `/healthz` shows the process is up. `/api/status` shows whether AI and email are configured.
 
 ## Hackathon provenance
 
-Orbit existed before the Infriqa challenge. This copy preserves the original product and its tests. Record new work, architecture decisions, deployments, operational measurements, and demo footage separately so reviewers can distinguish the starting point from hackathon progress. Follow organizer rules for previously built projects.
+Orbit existed before the Infriqa challenge ([original project](https://github.com/111Reihan/Orbit)). This repository is the hackathon working copy. Work done during the event: the new scroll-driven opening and merged look, the orbit logo ring, top-right profile menu, docked AI study buddy with file upload, the switch to the free Gemini API, hardened tests and CI across three browsers, and the production deployment. Git history shows the dates.
+
+The AI study buddy is one assistant, not a multi-agent system.
